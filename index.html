@@ -42,12 +42,12 @@ button:focus-visible{outline:3px solid var(--nori);outline-offset:2px}
 .bub{background:var(--paper);border:2px solid var(--ink);border-radius:18px;padding:4px 9px;font-weight:600;font-size:15px;white-space:nowrap;font-variant-numeric:tabular-nums}
 .bub b{font-size:22px;font-weight:400;vertical-align:-2px}
 #lists{flex:1;min-height:0;display:grid;grid-template-columns:repeat(6,1fr);gap:5px}
-.col{display:flex;flex-direction:column;min-height:0;padding:3px 0;background:var(--paper);border:2px solid var(--ink);border-radius:99px 99px 28px 28px;cursor:pointer;color:inherit;touch-action:manipulation;overflow:hidden}
+.col{display:flex;flex-direction:column-reverse;min-height:0;padding:3px 0;background:var(--paper);border:2px solid var(--ink);border-radius:99px;cursor:pointer;color:inherit;touch-action:manipulation;overflow:hidden}
 .col i{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;font-style:normal;font-size:var(--fs,16px);line-height:1}
-.col i:last-child{flex:none;height:46px;width:46px;max-width:100%;align-self:center;font-size:30px;background:var(--mint);border-radius:50%;margin-top:2px;transition:background .2s}
+.col i:last-child{flex:none;height:46px;width:46px;max-width:100%;align-self:center;font-size:30px;background:var(--mint);border-radius:50%;margin-bottom:2px;transition:background .2s}
 .col.want i:last-child{background:#ffd166}
 .col.step i{animation:step .22s}
-@keyframes step{from{transform:translateY(-55%)}}
+@keyframes step{from{transform:translateY(55%)}}
 .col:disabled{opacity:.5}
 #ov{position:fixed;inset:0;z-index:20;background:#4b2e3b88;display:grid;place-items:center;padding:calc(20px + env(safe-area-inset-top,0px)) 20px calc(20px + env(safe-area-inset-bottom,0px))}
 .card{background:var(--paper);border:3px solid var(--ink);border-radius:28px;padding:18px 20px;max-width:330px;text-align:center;box-shadow:0 6px 0 var(--ink);max-height:100%;overflow-y:auto;box-sizing:border-box}
@@ -205,6 +205,6 @@ function pause(){if(state!='play')return;state='pause';show('<h2>Pause thé 🍵
 $('pause').onclick=pause;
 document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()});
 reset();layout();requestAnimationFrame(loop);
-show(chefSVG.replace('id="chef"','')+`<h2>Mi-Mi Sushi Chef</h2><p>Touche une file pour envoyer le plat du bas sur le tapis. Les chats attrapent ce dont ils ont envie.</p><p>Les plats en <b>jaune</b> sont désirés par un chat.</p><p>Sers <b>8 chats</b> sans bloquer le tapis !</p>`,'On cuisine !',start);
+show(chefSVG.replace('id="chef"','')+`<h2>Mi-Mi Sushi Chef</h2><p>Touche une file pour envoyer le plat du haut sur le tapis. Les chats attrapent ce dont ils ont envie.</p><p>Les plats en <b>jaune</b> sont désirés par un chat.</p><p>Sers <b>8 chats</b> sans bloquer le tapis !</p>`,'On cuisine !',start);
 </script>
 </html>
