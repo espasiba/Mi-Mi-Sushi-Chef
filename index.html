@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>:root{box-sizing:border-box;padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px)}body{margin:0}[hidden]{display:none!important}</style>
+<title>Mi-Mi Sushi Chef</title>
+<meta name="claude:search" content="Petit jeu de gestion pour téléphone, style chibi. Une cheffe sushi envoie des plats japonais en emoji sur un tapis roulant pour servir quatre chats clients, en piochant dans six files. Genre restaurant, conveyor belt, sushi game.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Mochiy+Pop+One&display=swap">
+<style>
+/* une colonne téléphone : score, restaurant (chats + tapis + cheffe), 6 files */
+:root{--bg:#ffe9ee;--ink:#4b2e3b;--pink:#ff7fa0;--paper:#fffaf3;--nori:#2f4a43;--mint:#bfe8da;
+--display:"Mochiy Pop One","Fredoka",system-ui,sans-serif;--body:"Fredoka",ui-rounded,system-ui,sans-serif}
+html,body{height:100%}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);overflow:hidden;
+ padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));box-sizing:border-box;
+ -webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+#app{height:100%;max-width:430px;margin:auto;display:flex;flex-direction:column;gap:6px;padding-block:6px;box-sizing:border-box}
+header{display:flex;align-items:center;gap:6px}
+h1{font:400 12px var(--display);color:var(--pink);margin:0;flex:1;min-width:0}
+.chip{background:var(--paper);border:2px solid var(--ink);border-radius:99px;padding:3px 8px;font-weight:600;font-size:13px;font-variant-numeric:tabular-nums}
+.chip.hot{background:#ff6b6b;color:#fff}
+.ico{width:30px;height:30px;border-radius:50%;border:2px solid var(--ink);background:var(--paper);font-size:13px;padding:0;color:var(--ink)}
+.ico.on{background:var(--mint)}
+button:focus-visible{outline:3px solid var(--nori);outline-offset:2px}
+#stage{position:relative;height:clamp(280px,48%,370px);flex:none}
+#belt{position:absolute;left:0;right:0;top:64px;bottom:64px}
+#track{position:absolute;inset:0;width:100%;height:100%}
+.dish{position:absolute;left:0;top:0;width:22px;height:22px;display:grid;place-items:center;font-size:16px;line-height:1;background:#fff;border-radius:50%;box-shadow:0 2px 0 #0002;pointer-events:none}
+.fly{position:fixed;z-index:5;font-size:28px;pointer-events:none;transition:transform .32s cubic-bezier(.4,-.3,.5,1.1)}
+#chef{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);height:calc(100% - 46px);max-height:170px;animation:bob 2.6s ease-in-out infinite}
+#chef.pop{animation:pop .3s}
+@keyframes bob{50%{transform:translate(-50%,-53%)}}
+@keyframes pop{50%{transform:translate(-50%,-55%) scale(1.07)}}
+.cat{position:absolute;width:50%;height:64px;display:flex;align-items:center;gap:2px;transition:opacity .45s,transform .45s}
+.cat svg{width:66px;height:64px;flex:none}
+.cat.r{flex-direction:row-reverse}
+.cat.gone{opacity:0;transform:scale(.6)}
+.cat.yum svg{animation:yum .35s}
+@keyframes yum{50%{transform:scale(1.15) rotate(-6deg)}}
+.bub{background:var(--paper);border:2px solid var(--ink);border-radius:18px;padding:4px 9px;font-weight:600;font-size:15px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.bub b{font-size:22px;font-weight:400;vertical-align:-2px}
+#lists{flex:1;min-height:0;display:grid;grid-template-columns:repeat(6,1fr);gap:5px}
+.col{display:flex;flex-direction:column;min-height:0;padding:3px 0;background:var(--paper);border:2px solid var(--ink);border-radius:99px 99px 28px 28px;cursor:pointer;color:inherit;touch-action:manipulation;overflow:hidden}
+.col i{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;font-style:normal;font-size:var(--fs,16px);line-height:1}
+.col i:last-child{flex:none;height:46px;width:46px;max-width:100%;align-self:center;font-size:30px;background:var(--mint);border-radius:50%;margin-top:2px;transition:background .2s}
+.col.want i:last-child{background:#ffd166}
+.col.step i{animation:step .22s}
+@keyframes step{from{transform:translateY(-55%)}}
+.col:disabled{opacity:.5}
+#ov{position:fixed;inset:0;z-index:20;background:#4b2e3b88;display:grid;place-items:center;padding:calc(20px + env(safe-area-inset-top,0px)) 20px calc(20px + env(safe-area-inset-bottom,0px))}
+.card{background:var(--paper);border:3px solid var(--ink);border-radius:28px;padding:18px 20px;max-width:330px;text-align:center;box-shadow:0 6px 0 var(--ink);max-height:100%;overflow-y:auto;box-sizing:border-box}
+.card h2{font:400 21px var(--display);color:var(--pink);margin:6px 0 8px}
+.card p{font-size:15px;line-height:1.4;margin:7px 0}
+.card svg{height:120px}
+.go{margin-top:10px;font:400 16px var(--display);background:var(--pink);color:#fff;border:3px solid var(--ink);border-radius:99px;padding:10px 26px;box-shadow:0 4px 0 var(--ink)}
+@media (prefers-reduced-motion:reduce){#chef,.col.step i,.cat.yum svg{animation:none}}
+</style>
+<div id="app">
+ <header><h1>Mi-Mi Sushi Chef</h1>
+  <span class="chip" id="score">🐱 0/8</span><span class="chip" id="count">🍽️ 0/50</span>
+  <button class="ico" id="fast" aria-label="Vitesse rapide">⏩</button>
+  <button class="ico" id="snd" aria-label="Son">🔊</button>
+  <button class="ico" id="pause" aria-label="Pause">⏸</button></header>
+ <div id="stage">
+  <div class="cat" id="c0" style="left:0;top:0"></div>
+  <div class="cat r" id="c1" style="right:0;top:0"></div>
+  <div class="cat r" id="c2" style="right:0;bottom:0"></div>
+  <div class="cat" id="c3" style="left:0;bottom:0"></div>
+  <div id="belt"><svg id="track"></svg><div id="chefbox"></div><div id="dishes"></div></div>
+ </div>
+ <div id="lists"></div>
+</div>
+<div id="ov"><div class="card" id="card"></div></div>
+<script>
+const D=['🍙','🍣','🍡','🍜','🍛','🍚','🥟','🍱'],N=50,GOAL=8;
+const $=id=>document.getElementById(id),rnd=a=>a[Math.random()*a.length|0];
+const K='#4b2e3b';
+const chefSVG=`<svg id="chef" viewBox="0 0 160 185" aria-label="La cheffe">
+<g stroke="${K}" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">
+<path d="M45 183c0-38 12-55 35-55s35 17 35 55z" fill="#fff"/>
+<path d="M63 131l17 25 17-25" fill="#ff7fa0"/>
+<text x="80" y="178" text-anchor="middle" font-size="21" font-weight="700" fill="#e8546b" stroke="none" font-family="Hiragino Maru Gothic ProN,Hiragino Sans,Noto Sans JP,Noto Sans CJK JP,sans-serif">ミミ</text>
+<path d="M24 100C10 10 150 10 136 100c-2 24-15 32-25 30H49c-10 2-23-6-25-30z" fill="#241c22"/>
+<circle cx="80" cy="84" r="50" fill="#ffe0cc"/>
+<path d="M30 82C22 14 138 14 130 82c-8-10-14-14-20-12-6 2-10 6-16 1-7 5-12 5-18 0-7 5-12 5-18-1-7 5-13 3-19 0-4 4-6 7-9 12z" fill="#241c22"/>
+<path d="M33 48Q80 25 127 48l-3 15Q80 41 36 63z" fill="#fff"/>
+</g>
+<circle cx="80" cy="45" r="7" fill="#ff5b6e"/>
+<ellipse cx="51" cy="107" rx="13" ry="8" fill="#ff9db0" opacity=".75"/><ellipse cx="109" cy="107" rx="13" ry="8" fill="#ff9db0" opacity=".75"/>
+<ellipse cx="58" cy="90" rx="8" ry="11" fill="#241c22"/><ellipse cx="102" cy="90" rx="8" ry="11" fill="#241c22"/>
+<circle cx="61" cy="85" r="3.5" fill="#fff"/><circle cx="105" cy="85" r="3.5" fill="#fff"/><circle cx="55" cy="96" r="1.8" fill="#fff"/><circle cx="99" cy="96" r="1.8" fill="#fff"/>
+<path d="M65 108q15 20 30 0z" fill="#e8546b" stroke="${K}" stroke-width="3" stroke-linejoin="round"/>
+</svg>`;
+const SK=[
+ {f:'#9ba0a8',s:'#26262b',eye:'#3fbf5f',m:'#e9e9ec'},
+ {f:'#f6b26b',s:'#b9521a',eye:'#7a4520',m:'#fff0dc',pirate:1},
+ {f:'#fffdf8',eye:'#59a8e8',m:'#fff'},
+ {f:'#393540',eye:'#f2c230',m:'#57515e'},
+ {f:'#f3e4cc',eye:'#3f8fe0',m:'#6d4c41',ear:'#6d4c41'},
+ {f:'#fff8ee',eye:'#8a9a2b',m:'#fff',ear:'#f09a3e',patch:1}];
+function catSVG(c,happy){
+ const eye=x=>happy?`<path d="M${x-9} 55q9-13 18 0" fill="none" stroke="${c.f=='#393540'?'#f2c230':K}" stroke-width="3.5" stroke-linecap="round"/>`
+  :`<circle cx="${x}" cy="53" r="11" fill="${c.eye}" stroke="${K}" stroke-width="2.5"/><ellipse cx="${x}" cy="53" rx="5" ry="8" fill="#17110f"/><circle cx="${x+4}" cy="48" r="3.2" fill="#fff"/>`;
+ return `<svg viewBox="0 0 120 116"><g stroke="${K}" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">
+ <path d="M16 48L13 5l37 22zM104 48l3-43-37 22z" fill="${c.ear||c.f}"/>
+ <path d="M23 31l-1-15 14 8zM97 31l1-15-14 8z" fill="#ff9db0" stroke="none"/>
+ <ellipse cx="60" cy="64" rx="51" ry="47" fill="${c.f}"/></g>
+ ${c.patch?'<path d="M25 33q22-20 33 3-18 8-33-3z" fill="#f09a3e"/><path d="M95 33q-22-20-33 3 18 8 33-3z" fill="#3b3438"/>':''}
+ ${c.s?`<g stroke="${c.s}" stroke-width="6" stroke-linecap="round" fill="none"><path d="M60 21v16M42 24l4 13M78 24l-4 13M13 58l15 3M15 75l14-1M107 58l-15 3M105 75l-14-1"/></g>`:''}
+ <ellipse cx="60" cy="83" rx="29" ry="21" fill="${c.m}"/>
+ ${eye(37)}${c.pirate?`<path d="M14 31L105 76" stroke="#111" stroke-width="4" stroke-linecap="round"/><path d="M66 41q19-7 33 2 2 29-16 29-19-2-17-31z" fill="#111"/><g fill="#fff"><circle cx="83" cy="52" r="6"/><rect x="79" y="55" width="8" height="7" rx="2"/></g><circle cx="80.5" cy="52" r="1.8" fill="#111"/><circle cx="85.5" cy="52" r="1.8" fill="#111"/>`:eye(83)}
+ <ellipse cx="23" cy="77" rx="10" ry="6" fill="#ff9db0" opacity=".65"/><ellipse cx="97" cy="77" rx="10" ry="6" fill="#ff9db0" opacity=".65"/>
+ <path d="M54 72h12l-6 7z" fill="#ff6f8e"/>
+ <path d="M60 79q-1 13-15 5M60 79q1 13 15 5" fill="none" stroke="${c.ear=='#6d4c41'||c.f=='#393540'?'#ffb3c2':K}" stroke-width="3" stroke-linecap="round"/>
+ </svg>`}
+$('chefbox').outerHTML=chefSVG;
+
+let belt,lists,cats,score,offset,step,idle,state='menu',fast=false,muted=false,ac;
+let W,H,R,SW=30,P,slotEls=[],catSlot=[];
+function beep(f,d=.1){if(muted)return;try{ac=ac||new (window.AudioContext||webkitAudioContext)();ac.resume();
+ const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=f;g.gain.setValueAtTime(.06,ac.currentTime);
+ g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+d);o.connect(g);g.connect(ac.destination);o.start();o.stop(ac.currentTime+d)}catch(e){}}
+function pt(d){ // point à la distance d le long du rectangle arrondi, départ en haut à gauche
+ d=(d%P+P)%P;const x0=SW/2,y0=SW/2,x1=W-SW/2,y1=H-SW/2,a=x1-x0-2*R,b=y1-y0-2*R,q=Math.PI*R/2;
+ const arc=(cx,cy,t0,u)=>[cx+R*Math.cos(t0+u/R),cy+R*Math.sin(t0+u/R)];
+ const seg=[[a,u=>[x0+R+u,y0]],[q,u=>arc(x1-R,y0+R,-Math.PI/2,u)],[b,u=>[x1,y0+R+u]],[q,u=>arc(x1-R,y1-R,0,u)],
+  [a,u=>[x1-R-u,y1]],[q,u=>arc(x0+R,y1-R,Math.PI/2,u)],[b,u=>[x0,y1-R-u]],[q,u=>arc(x0+R,y0+R,Math.PI,u)]];
+ for(const[l,f]of seg){if(d<=l)return f(d);d-=l}return[x0+R,y0]}
+function layout(){
+ const b=$('belt');W=b.clientWidth;H=b.clientHeight;R=42;
+ const w=W-SW,h=H-SW;P=2*(w+h)-8*R+2*Math.PI*R;
+ const a=w-2*R,bb=h-2*R,q=Math.PI*R/2;
+ catSlot=[a+bb*2+3.5*q,a+.5*q,a+q+bb+.5*q,2*a+2*q+bb+.5*q].map(d=>Math.round(d/P*N)%N);
+ const r=`x="${SW/2}" y="${SW/2}" width="${w}" height="${h}" rx="${R}" fill="none"`;
+ $('track').innerHTML=`<rect ${r} stroke="${K}" stroke-width="${SW+4}"/><rect ${r} stroke="#2f4a43" stroke-width="${SW-1}"/><rect id="dash" ${r} stroke="#ffffff18" stroke-width="${SW-1}" stroke-dasharray="3 ${P/N-3}"/>`;
+ sizeLists()}
+function sizeLists(){const c=document.querySelector('.col');if(c)document.documentElement.style.setProperty('--fs',Math.min(19,Math.max(8,(c.clientHeight-58)/14*.88))+'px')}
+addEventListener('resize',layout);
+function newCat(i){const used=cats.filter((c,j)=>c&&j!=i).map(c=>c.skin),prev=cats[i]&&cats[i].skin;
+ let pool=SK.filter(s=>!used.includes(s)&&s!==prev);
+ const taken=cats.filter((c,j)=>c&&j!=i).map(c=>c.d);
+ let d=rnd(D);if(taken.includes(d))d=rnd(D);
+ cats[i]={skin:rnd(pool),d,n:4+(Math.random()*5|0),ready:true};drawCat(i);$('c'+i).classList.remove('gone')}
+function drawCat(i){const c=cats[i];$('c'+i).innerHTML=catSVG(c.skin,!c.n)+`<span class="bub">${c.n?`<b>${c.d}</b> ×${c.n}`:'Miam ! 💕'}</span>`}
+function renderList(i){const el=$('lists').children[i];el.innerHTML=lists[i].map(e=>`<i>${e}</i>`).join('');
+ el.setAttribute('aria-label','Envoyer '+lists[i][14])}
+function hints(){const w=cats.filter(c=>c.ready&&c.n).map(c=>c.d),full=belt.filter(Boolean).length>=N;
+ [...$('lists').children].forEach((el,i)=>{el.classList.toggle('want',w.includes(lists[i][14]));el.disabled=full})}
+function hud(){const n=belt.filter(Boolean).length;$('score').textContent=`🐱 ${score}/${GOAL}`;
+ $('count').textContent=`🍽️ ${n}/${N}`;$('count').classList.toggle('hot',n>=40);hints()}
+let game=0;
+function reset(){game++;belt=Array(N).fill(null);slotEls.forEach(e=>e.remove());
+ slotEls=belt.map(()=>{const e=document.createElement('div');e.className='dish';e.hidden=true;$('dishes').appendChild(e);return e});
+ lists=Array.from({length:6},()=>Array.from({length:15},()=>rnd(D)));
+ score=offset=step=idle=0;cats=[];
+ cats[0]={skin:SK[0],d:rnd(D),n:4+(Math.random()*5|0),ready:true};
+ cats[1]={skin:SK[1],d:rnd(D),n:4+(Math.random()*5|0),ready:true};
+ drawCat(0);drawCat(1);newCat(2);newCat(3);
+ for(let i=0;i<4;i++)$('c'+i).classList.remove('gone');
+ lists.forEach((_,i)=>renderList(i));hud()}
+function send(i,btn){if(state!='play')return;
+ // case vide la plus proche du bas du tapis
+ const ent=Math.round((catSlot[2]+catSlot[3])/2);let s=-1;
+ for(let k=0;k<N&&s<0;k++)for(const sg of[1,-1]){const j=((ent-step+sg*k)%N+N)%N;if(!belt[j]){s=j;break}}
+ if(s<0)return;
+ const e=lists[i].pop();lists[i].unshift(rnd(D));
+ const last=btn.lastElementChild.getBoundingClientRect();
+ renderList(i);btn.classList.remove('step');void btn.offsetWidth;btn.classList.add('step');
+ belt[s]={e,fly:true};const g=game,f=document.createElement('span');f.className='fly';f.textContent=e;
+ f.style.left=last.left+8+'px';f.style.top=last.top+6+'px';document.body.appendChild(f);
+ const p=pt((s+offset)/N*P),br=$('belt').getBoundingClientRect();
+ requestAnimationFrame(()=>f.style.transform=`translate(${br.left+p[0]-last.left-23}px,${br.top+p[1]-last.top-23}px) scale(.6)`);
+ setTimeout(()=>{f.remove();if(g==game&&belt[s])belt[s].fly=false},330);
+ const ch=$('chef');ch.classList.remove('pop');void ch.getBBox();ch.classList.add('pop');
+ beep(520,.07);hud()}
+function tick(){step++;let ate=false;
+ cats.forEach((c,i)=>{if(!c.ready||!c.n)return;const j=((catSlot[i]-step)%N+N)%N,x=belt[j];
+  if(x&&!x.fly&&x.e==c.d){belt[j]=null;c.n--;ate=true;drawCat(i);const el=$('c'+i);el.classList.remove('yum');void el.offsetWidth;el.classList.add('yum');beep(880,.12);
+   if(!c.n){c.ready=false;score++;beep(1200,.3);const g=game;
+    if(score>=GOAL){end(true)}else{
+     setTimeout(()=>{if(g==game)el.classList.add('gone')},900);
+     setTimeout(()=>{if(g==game){newCat(i);idle=0;hud()}},1450)}}}});
+ const full=belt.filter(Boolean).length>=N;
+ if(!full||ate||cats.some(c=>!c.ready))idle=0;else if(++idle>N+2)end(false);
+ hud()}
+let prevT=0;
+function loop(t){const dt=Math.min(.05,(t-prevT)/1000);prevT=t;
+ if(state=='play'){offset+=dt*(fast?6.5:3.2);while(Math.floor(offset)>step&&state=='play')tick()}
+ if(belt)belt.forEach((x,j)=>{const e=slotEls[j];if(!x||x.fly){e.hidden=true;return}
+  e.hidden=false;if(e.textContent!=x.e)e.textContent=x.e;const p=pt((j+offset)/N*P);e.style.transform=`translate(${p[0]-11}px,${p[1]-11}px)`});
+ const d=$('dash');if(d)d.style.strokeDashoffset=-offset*P/N;
+ requestAnimationFrame(loop)}
+function show(html,btn,fn){$('card').innerHTML=html+`<button class="go" id="go">${btn}</button>`;$('ov').hidden=false;$('go').onclick=()=>{$('ov').hidden=true;fn()}}
+function end(win){state='end';beep(win?1400:200,.5);
+ show(win?`${catSVG(SK[1],true)}<h2>Sushi Master !</h2><p>8 chats repartent le ventre plein. 🍣💕</p>`
+  :`${catSVG(SK[0],false)}<h2>Tapis bloqué…</h2><p>Un tour complet sans qu'aucun chat ne puisse manger. Tu en avais servi ${score} sur ${GOAL}.</p>`,
+  win?'Rejouer':'Réessayer',start)}
+function start(){reset();state='play'}
+for(let i=0;i<6;i++){const b=document.createElement('button');b.className='col';b.onclick=()=>send(i,b);$('lists').appendChild(b)}
+$('fast').onclick=e=>{fast=!fast;e.currentTarget.classList.toggle('on',fast)};
+$('snd').onclick=e=>{muted=!muted;e.currentTarget.textContent=muted?'🔇':'🔊'};
+function pause(){if(state!='play')return;state='pause';show('<h2>Pause thé 🍵</h2>','Reprendre',()=>state='play')}
+$('pause').onclick=pause;
+document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()});
+reset();layout();requestAnimationFrame(loop);
+show(chefSVG.replace('id="chef"','')+`<h2>Mi-Mi Sushi Chef</h2><p>Touche une file pour envoyer le plat du bas sur le tapis. Les chats attrapent ce dont ils ont envie.</p><p>Les plats en <b>jaune</b> sont désirés par un chat.</p><p>Sers <b>8 chats</b> sans bloquer le tapis !</p>`,'On cuisine !',start);
+</script>
+</html>
