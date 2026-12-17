@@ -54,6 +54,17 @@ button:focus-visible{outline:3px solid var(--nori);outline-offset:2px}
 .card h2{font:400 21px var(--display);color:var(--pink);margin:6px 0 8px}
 .card p{font-size:15px;line-height:1.4;margin:7px 0}
 .card svg{height:120px}
+.trio{position:relative;display:flex;align-items:flex-end;justify-content:center;gap:2px;padding-top:32px;width:270px;max-width:100%;margin:auto}
+.card .trio svg{height:auto;min-width:0;width:29%}
+.card .trio svg:nth-child(2){width:42%}
+.trio i{position:absolute;font-style:normal;font-size:24px;animation:love 1.8s ease-in-out infinite}
+.trio i:nth-of-type(1){left:6%;top:18px}
+.trio i:nth-of-type(2){left:25%;top:0;animation-delay:.4s}
+.trio i:nth-of-type(3){left:46%;top:-4px;animation-delay:.8s}
+.trio i:nth-of-type(4){right:23%;top:0;animation-delay:1.2s}
+.trio i:nth-of-type(5){right:4%;top:18px;animation-delay:.6s}
+@keyframes love{50%{transform:translateY(-8px) scale(1.2)}}
+@media (prefers-reduced-motion:reduce){.trio i{animation:none}}
 .go{margin-top:10px;font:400 16px var(--display);background:var(--pink);color:#fff;border:3px solid var(--ink);border-radius:99px;padding:10px 26px;box-shadow:0 4px 0 var(--ink)}
 @media (prefers-reduced-motion:reduce){#chef,.col.step i,.cat.yum svg{animation:none}}
 </style>
@@ -74,7 +85,7 @@ button:focus-visible{outline:3px solid var(--nori);outline-offset:2px}
 </div>
 <div id="ov"><div class="card" id="card"></div></div>
 <script>
-const D=['🍙','🍣','🍡','🍜','🍛','🍚','🥟','🍱'],N=50,GOAL=8;
+const D=['🍙','🍣','🍡','🍜','🍛','🍚','🥟','🍱','🍤','🍘'],N=50,GOAL=8;
 const $=id=>document.getElementById(id),rnd=a=>a[Math.random()*a.length|0];
 const K='#4b2e3b';
 const chefSVG=`<svg id="chef" viewBox="0 0 160 185" aria-label="La cheffe">
@@ -142,7 +153,7 @@ function newCat(i){const used=cats.filter((c,j)=>c&&j!=i).map(c=>c.skin),prev=ca
  let pool=SK.filter(s=>!used.includes(s)&&s!==prev);
  const taken=cats.filter((c,j)=>c&&j!=i).map(c=>c.d);
  let d=rnd(D);if(taken.includes(d))d=rnd(D);
- cats[i]={skin:rnd(pool),d,n:4+(Math.random()*5|0),ready:true};drawCat(i);$('c'+i).classList.remove('gone')}
+ cats[i]={skin:rnd(pool),d,n:6+(Math.random()*3|0),ready:true};drawCat(i);$('c'+i).classList.remove('gone')}
 function drawCat(i){const c=cats[i];$('c'+i).innerHTML=catSVG(c.skin,!c.n)+`<span class="bub">${c.n?`<b>${c.d}</b> ×${c.n}`:'Miam ! 💕'}</span>`}
 function renderList(i){const el=$('lists').children[i];el.innerHTML=lists[i].map(e=>`<i>${e}</i>`).join('');
  el.setAttribute('aria-label','Envoyer '+lists[i][9])}
@@ -155,8 +166,8 @@ function reset(){game++;belt=Array(N).fill(null);slotEls.forEach(e=>e.remove());
  slotEls=belt.map(()=>{const e=document.createElement('div');e.className='dish';e.hidden=true;$('dishes').appendChild(e);return e});
  lists=Array.from({length:6},()=>Array.from({length:10},()=>rnd(D)));
  score=offset=step=idle=0;cats=[];
- cats[0]={skin:SK[0],d:rnd(D),n:4+(Math.random()*5|0),ready:true};
- cats[1]={skin:SK[1],d:rnd(D),n:4+(Math.random()*5|0),ready:true};
+ cats[0]={skin:SK[0],d:rnd(D),n:6+(Math.random()*3|0),ready:true};
+ cats[1]={skin:SK[1],d:rnd(D),n:6+(Math.random()*3|0),ready:true};
  drawCat(0);drawCat(1);newCat(2);newCat(3);
  for(let i=0;i<4;i++)$('c'+i).classList.remove('gone');
  lists.forEach((_,i)=>renderList(i));hud()}
@@ -194,7 +205,7 @@ function loop(t){const dt=Math.min(.05,(t-prevT)/1000);prevT=t;
  requestAnimationFrame(loop)}
 function show(html,btn,fn){$('card').innerHTML=html+`<button class="go" id="go">${btn}</button>`;$('ov').hidden=false;$('go').onclick=()=>{$('ov').hidden=true;fn()}}
 function end(win){state='end';beep(win?1400:200,.5);
- show(win?`${catSVG(SK[1],true)}<h2>Sushi Master !</h2><p>8 chats repartent le ventre plein. 🍣💕</p>`
+ show(win?`<div class="trio">${catSVG(SK[0],true)}${chefSVG.replace('id="chef"','')}${catSVG(SK[1],true)}<i>💕</i><i>💖</i><i>💗</i><i>💕</i><i>💓</i></div><h2>Sushi Master !</h2><p>8 chats repartent le ventre plein. 🍣💕</p>`
   :`${catSVG(SK[0],false)}<h2>Tapis bloqué…</h2><p>Un tour complet sans qu'aucun chat ne puisse manger. Tu en avais servi ${score} sur ${GOAL}.</p>`,
   win?'Rejouer':'Réessayer',start)}
 function start(){reset();state='play'}
