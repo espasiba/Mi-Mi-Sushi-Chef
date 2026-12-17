@@ -70,7 +70,7 @@ button:focus-visible{outline:3px solid var(--nori);outline-offset:2px}
 </style>
 <div id="app">
  <header><h1>Mi-Mi Sushi Chef</h1>
-  <span class="chip" id="score">🐱 0/8</span><span class="chip" id="count">🍽️ 0/50</span>
+  <span class="chip" id="score">🐱 0/8</span><span class="chip" id="count">🍽️ 0/40</span>
   <button class="ico" id="fast" aria-label="Vitesse rapide">⏩</button>
   <button class="ico" id="snd" aria-label="Son">🔊</button>
   <button class="ico" id="pause" aria-label="Pause">⏸</button></header>
@@ -85,7 +85,7 @@ button:focus-visible{outline:3px solid var(--nori);outline-offset:2px}
 </div>
 <div id="ov"><div class="card" id="card"></div></div>
 <script>
-const D=['🍙','🍣','🍡','🍜','🍛','🍚','🥟','🍱','🍤','🍘'],N=50,GOAL=8;
+const D=['🍙','🍣','🍡','🍜','🍛','🍚','🥟','🍱','🍤','🍘','🥞','🥗'],N=40,GOAL=8;
 const $=id=>document.getElementById(id),rnd=a=>a[Math.random()*a.length|0];
 const K='#4b2e3b';
 const chefSVG=`<svg id="chef" viewBox="0 0 160 185" aria-label="La cheffe">
@@ -143,7 +143,7 @@ function layout(){
  const b=$('belt');W=b.clientWidth;H=b.clientHeight;R=42;
  const w=W-SW,h=H-SW;P=2*(w+h)-8*R+2*Math.PI*R;
  const a=w-2*R,bb=h-2*R,q=Math.PI*R/2;
- catSlot=[a+bb*2+3.5*q,a+.5*q,a+q+bb+.5*q,2*a+2*q+bb+.5*q].map(d=>Math.round(d/P*N)%N);
+ catSlot=[2*a+bb*2+3.5*q,a+.5*q,a+q+bb+.5*q,2*a+2*q+bb+.5*q].map(d=>Math.round(d/P*N)%N);
  const r=`x="${SW/2}" y="${SW/2}" width="${w}" height="${h}" rx="${R}" fill="none"`;
  $('track').innerHTML=`<rect ${r} stroke="${K}" stroke-width="${SW+4}"/><rect ${r} stroke="#2f4a43" stroke-width="${SW-1}"/><rect id="dash" ${r} stroke="#ffffff18" stroke-width="${SW-1}" stroke-dasharray="3 ${P/N-3}"/>`;
  sizeLists()}
@@ -198,7 +198,7 @@ function tick(){step++;let ate=false;
  hud()}
 let prevT=0;
 function loop(t){const dt=Math.min(.05,(t-prevT)/1000);prevT=t;
- if(state=='play'){offset+=dt*(fast?13:6.4);while(Math.floor(offset)>step&&state=='play')tick()}
+ if(state=='play'){offset+=dt*(fast?10.4:5.12);while(Math.floor(offset)>step&&state=='play')tick()}
  if(belt)belt.forEach((x,j)=>{const e=slotEls[j];if(!x||x.fly){e.hidden=true;return}
   e.hidden=false;if(e.textContent!=x.e)e.textContent=x.e;const p=pt((j+offset)/N*P);e.style.transform=`translate(${p[0]-11}px,${p[1]-11}px)`});
  const d=$('dash');if(d)d.style.strokeDashoffset=-offset*P/N;
