@@ -65,6 +65,11 @@ button:focus-visible{outline:3px solid var(--nori);outline-offset:2px}
 .trio i:nth-of-type(5){right:4%;top:18px;animation-delay:.6s}
 @keyframes love{50%{transform:translateY(-8px) scale(1.2)}}
 @media (prefers-reduced-motion:reduce){.trio i{animation:none}}
+.card .big{font:400 20px var(--display);color:var(--ink)}
+.go.alt{background:var(--paper);color:var(--ink);box-shadow:0 3px 0 var(--ink);font-size:14px;padding:6px 20px;margin-top:12px}
+.mode{display:flex;flex-direction:column;gap:2px;width:100%;margin-top:10px;padding:10px 14px;background:var(--pink);color:#fff;border:3px solid var(--ink);border-radius:20px;box-shadow:0 4px 0 var(--ink);font-family:var(--body);text-align:center}
+.mode+.mode{background:var(--nori)}
+.mode b{font:400 16px var(--display)}.mode span{font-size:13px;font-weight:500;opacity:.95}
 .go{margin-top:10px;font:400 16px var(--display);background:var(--pink);color:#fff;border:3px solid var(--ink);border-radius:99px;padding:10px 26px;box-shadow:0 4px 0 var(--ink)}
 @media (prefers-reduced-motion:reduce){#chef,.col.step i,.cat.yum svg{animation:none}}
 </style>
@@ -85,7 +90,7 @@ button:focus-visible{outline:3px solid var(--nori);outline-offset:2px}
 </div>
 <div id="ov"><div class="card" id="card"></div></div>
 <script>
-const D=['🍙','🍣','🍡','🍜','🍛','🍚','🥟','🍱','🍤','🍘','🥞','🥗'],N=40,GOAL=8;
+const D=['🍙','🍣','🍡','🍜','🍛','🍚','🥟','🍱','🍤','🍘','🥞','🥗'],N=40;let GOAL=8,endless=false,best=0;try{best=+localStorage.getItem('mimi-best')||0}catch(e){}
 const $=id=>document.getElementById(id),rnd=a=>a[Math.random()*a.length|0];
 const K='#4b2e3b';
 const chefSVG=`<svg id="chef" viewBox="0 0 160 185" aria-label="La cheffe">
@@ -159,7 +164,7 @@ function renderList(i){const el=$('lists').children[i];el.innerHTML=lists[i].map
  el.setAttribute('aria-label','Envoyer '+lists[i][9])}
 function hints(){const w=cats.filter(c=>c.ready&&c.n).map(c=>c.d),full=belt.filter(Boolean).length>=N;
  [...$('lists').children].forEach((el,i)=>{el.classList.toggle('want',w.includes(lists[i][9]));el.disabled=full})}
-function hud(){const n=belt.filter(Boolean).length;$('score').textContent=`🐱 ${score}/${GOAL}`;
+function hud(){const n=belt.filter(Boolean).length;$('score').textContent=endless?`🐱 ${score}`:`🐱 ${score}/${GOAL}`;
  $('count').textContent=`🍽️ ${n}/${N}`;$('count').classList.toggle('hot',n>=40);hints()}
 let game=0;
 function reset(){game++;belt=Array(N).fill(null);slotEls.forEach(e=>e.remove());
@@ -203,11 +208,19 @@ function loop(t){const dt=Math.min(.05,(t-prevT)/1000);prevT=t;
   e.hidden=false;if(e.textContent!=x.e)e.textContent=x.e;const p=pt((j+offset)/N*P);e.style.transform=`translate(${p[0]-11}px,${p[1]-11}px)`});
  const d=$('dash');if(d)d.style.strokeDashoffset=-offset*P/N;
  requestAnimationFrame(loop)}
-function show(html,btn,fn){$('card').innerHTML=html+`<button class="go" id="go">${btn}</button>`;$('ov').hidden=false;$('go').onclick=()=>{$('ov').hidden=true;fn()}}
+function show(html,btn,fn,alt){$('card').innerHTML=html+`<button class="go" id="go">${btn}</button>`+(alt?`<br><button class="go alt" id="alt">Menu</button>`:'');$('ov').hidden=false;$('go').onclick=()=>{$('ov').hidden=true;fn()};if(alt)$('alt').onclick=()=>{$('ov').hidden=true;alt()}}
+function menu(){state='menu';reset();
+ $('card').innerHTML=chefSVG.replace('id="chef"','')+`<h2>Mi-Mi Sushi Chef</h2><p>Envoie les plats sur le tapis, les chats attrapent ce qu'ils veulent. Les plats en <b>jaune</b> sont désirés par un chat.</p>
+ <button class="mode" id="m1"><b>Service Classique</b><span>Sers 8 chats sans bloquer le tapis</span></button>
+ <button class="mode" id="m2"><b>All You Can Serve !!</b><span>Sers un maximum de chats jusqu'à l'échec${best?` · Record : ${best}`:''}</span></button>`;
+ $('ov').hidden=false;$('m1').onclick=()=>{endless=false;GOAL=8;$('ov').hidden=true;start()};$('m2').onclick=()=>{endless=true;GOAL=Infinity;$('ov').hidden=true;start()}}
 function end(win){state='end';beep(win?1400:200,.5);
+ let extra='';
+ if(endless){let rec=score>best&&score>0;if(rec){best=score;try{localStorage.setItem('mimi-best',best)}catch(e){}}
+  extra=`<p class="big">🐱 ${score} ${score>1?'chats servis':'chat servi'}</p><p>${rec?'Nouveau record !! 🎉':'Record : '+best}</p>`}
  show(win?`<div class="trio">${catSVG(SK[0],true)}${chefSVG.replace('id="chef"','')}${catSVG(SK[1],true)}<i>💕</i><i>💖</i><i>💗</i><i>💕</i><i>💓</i></div><h2>Sushi Master !</h2><p>8 chats repartent le ventre plein. 🍣💕</p>`
-  :`${catSVG(SK[0],false)}<h2>Tapis bloqué…</h2><p>Un tour complet sans qu'aucun chat ne puisse manger. Tu en avais servi ${score} sur ${GOAL}.</p>`,
-  win?'Rejouer':'Réessayer',start)}
+  :`${catSVG(SK[0],false)}<h2>Tapis bloqué…</h2>`+(endless?'':`<p>Un tour complet sans qu'aucun chat ne puisse manger. Tu en avais servi ${score} sur ${GOAL}.</p>`)+extra,
+  win?'Rejouer':'Réessayer',start,menu)}
 function start(){reset();state='play'}
 for(let i=0;i<6;i++){const b=document.createElement('button');b.className='col';b.onclick=()=>send(i,b);$('lists').appendChild(b)}
 $('fast').onclick=e=>{fast=!fast;e.currentTarget.classList.toggle('on',fast)};
@@ -216,6 +229,6 @@ function pause(){if(state!='play')return;state='pause';show('<h2>Pause thé 🍵
 $('pause').onclick=pause;
 document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()});
 reset();layout();requestAnimationFrame(loop);
-show(chefSVG.replace('id="chef"','')+`<h2>Mi-Mi Sushi Chef</h2><p>Touche une file pour envoyer le plat du haut sur le tapis. Les chats attrapent ce dont ils ont envie.</p><p>Les plats en <b>jaune</b> sont désirés par un chat.</p><p>Sers <b>8 chats</b> sans bloquer le tapis !</p>`,'On cuisine !',start);
+menu();
 </script>
 </html>
