@@ -94,6 +94,9 @@ button:focus-visible{outline:3px solid var(--nori);outline-offset:2px}
 .tile b{font:400 12px var(--display)}
 .buy{font:600 13px var(--body);border:2.5px solid var(--ink);border-radius:99px;background:#ffd34d;padding:3px 12px;color:var(--ink);box-shadow:0 2px 0 var(--ink)}
 .buy:disabled{background:#e4dcd6;color:#8b7a80;box-shadow:none}.buy.on{background:var(--mint);color:var(--ink)}
+.tabs{display:flex;gap:6px;justify-content:center;margin:6px 0}
+.tab{font:400 13px var(--display);border:2.5px solid var(--ink);border-radius:99px;background:#fff;padding:4px 12px;color:var(--ink)}
+.tab.on{background:var(--pink);color:#fff}
 .go.alt+.go.alt{margin-left:8px}
 .go{margin-top:10px;font:400 16px var(--display);background:var(--pink);color:#fff;border:3px solid var(--ink);border-radius:99px;padding:10px 26px;box-shadow:0 4px 0 var(--ink)}
 @media (prefers-reduced-motion:reduce){#chef,.col.step i,.cat.yum svg{animation:none}}
@@ -132,10 +135,34 @@ let wallet=0,owned=['classic'],chefSkin='classic';
 try{wallet=+localStorage.getItem('mimi-wallet')||0;owned=JSON.parse(localStorage.getItem('mimi-owned')||'["classic"]');chefSkin=localStorage.getItem('mimi-skin')||'classic'}catch(e){}
 if(!Array.isArray(owned)||!owned.includes('classic'))owned=['classic'];
 if(!owned.includes(chefSkin))chefSkin='classic';
-function saveW(){try{localStorage.setItem('mimi-wallet',wallet);localStorage.setItem('mimi-owned',JSON.stringify(owned));localStorage.setItem('mimi-skin',chefSkin)}catch(e){}}
-const SKINS=[{id:'classic',name:'Mi-Mi Classique',price:0},{id:'ninja',name:'Mi-Mi Ninja',price:500},{id:'princess',name:'Mi-Mi Princesse',price:1000},{id:'astro',name:'Mi-Mi Astronaute',price:1500},{id:'oni',name:'Mi-Mi Oni',price:2000}];
+function saveW(){try{localStorage.setItem('mimi-ownedf',JSON.stringify(ownedF));localStorage.setItem('mimi-floor',floorSkin);localStorage.setItem('mimi-wallet',wallet);localStorage.setItem('mimi-owned',JSON.stringify(owned));localStorage.setItem('mimi-skin',chefSkin)}catch(e){}}
+let ownedF=['classic'],floorSkin='classic';
+try{ownedF=JSON.parse(localStorage.getItem('mimi-ownedf')||'["classic"]');floorSkin=localStorage.getItem('mimi-floor')||'classic'}catch(e){}
+if(!Array.isArray(ownedF)||!ownedF.includes('classic'))ownedF=['classic'];
+if(!ownedF.includes(floorSkin))floorSkin='classic';
+const FLOORS=[{id:'classic',name:'Sol classique',price:0},{id:'stars',name:'Sol étoilé',price:1000},{id:'hearts',name:'Sol cœurs',price:1000},{id:'clouds',name:'Nuages rouges',price:1000}];
+const STAR=(cx,cy,R)=>{let d='';for(let k=0;k<10;k++){const a=-Math.PI/2+k*Math.PI/5,r=k%2?R*.45:R;d+=(k?'L':'M')+(cx+r*Math.cos(a)).toFixed(1)+' '+(cy+r*Math.sin(a)).toFixed(1)}return d+'z'};
+const HEART=(x,y,s)=>`M${x} ${y+s*.9}C${x-s*1.6} ${y-s*.2} ${x-s*.7} ${y-s*1.2} ${x} ${y-s*.4}C${x+s*.7} ${y-s*1.2} ${x+s*1.6} ${y-s*.2} ${x} ${y+s*.9}z`;
+const CLOUD=(x,y)=>`<g fill="#d92b3a"><circle cx="${x-7}" cy="${y}" r="6"/><circle cx="${x}" cy="${y-4}" r="7.5"/><circle cx="${x+8}" cy="${y}" r="6"/><rect x="${x-13}" y="${y-1}" width="27" height="7" rx="3.5"/></g>`;
+function floorPat(id,pid){
+ if(id=='stars')return `<pattern id="${pid}" width="44" height="44" patternUnits="userSpaceOnUse"><rect width="44" height="44" fill="#1d2557"/><path d="${STAR(11,12,6.5)}" fill="#ffe27a"/><path d="${STAR(33,31,4.5)}" fill="#fff6c9"/><circle cx="33" cy="9" r="1.4" fill="#fff"/><circle cx="8" cy="35" r="1.2" fill="#c9d6ff"/><circle cx="22" cy="24" r="1" fill="#fff"/></pattern>`;
+ if(id=='hearts')return `<pattern id="${pid}" width="34" height="34" patternUnits="userSpaceOnUse"><rect width="34" height="34" fill="#fff"/><path d="${HEART(8.5,9,5.5)}" fill="#e63946"/><path d="${HEART(25.5,26,5.5)}" fill="#e63946"/></pattern>`;
+ if(id=='clouds')return `<pattern id="${pid}" width="64" height="44" patternUnits="userSpaceOnUse"><rect width="64" height="44" fill="#141214"/>${CLOUD(18,14)}${CLOUD(50,35)}</pattern>`;
+ return '';
+}
+const floorDefs=()=>floorSkin=='classic'?'':floorPat(floorSkin,'fl');
+const floorFill=()=>floorSkin=='classic'?'#b5605a':'url(#fl)';
+function floorPrev(id){return `<svg viewBox="0 0 100 88"><defs>${floorPat(id,'pv'+id)}</defs><rect x="2" y="2" width="96" height="84" rx="14" fill="${id=='classic'?'#b5605a':`url(#pv${id})`}" stroke="#4b2e3b" stroke-width="3"/></svg>`}
+function setFloor(id){floorSkin=id;saveW();layout()}
+const SKINS=[{id:'classic',name:'Mi-Mi Classique',price:0},{id:'ninja',name:'Mi-Mi Ninja',price:500},{id:'knight',name:'Mi-Mi Chevalier',price:500},{id:'princess',name:'Mi-Mi Princesse',price:1000},{id:'astro',name:'Mi-Mi Astronaute',price:1500},{id:'oni',name:'Mi-Mi Oni',price:2000},{id:'ogre',name:'Mi-Mi Ogre Vert',price:3000}];
 const BAND='<path d="M33 48Q80 25 127 48l-3 15Q80 41 36 63z" fill="#fff"/>';
 const TH={
+ knight:{sh:'#b8c2d0',co:'#8d99ad',tx:'#3a4170',skin:'#ffe0cc',gear:'',
+  front:'<path d="M28 88C20 6 140 6 132 88Q80 54 28 88z" fill="#aab6c6" stroke="#4b2e3b" stroke-width="3" stroke-linejoin="round"/><path d="M34 84Q80 54 126 84" fill="none" stroke="#e3e9f1" stroke-width="5" stroke-linecap="round"/><path d="M52 40Q80 22 108 40" fill="none" stroke="#e3e9f1" stroke-width="4" stroke-linecap="round" opacity=".8"/><rect x="76.5" y="52" width="7" height="26" rx="3" fill="#8d99ad" stroke="#4b2e3b" stroke-width="2.5"/><path d="M68 22Q78 -2 98 8Q92 12 92 24z" fill="#e63946" stroke="#4b2e3b" stroke-width="3" stroke-linejoin="round"/><ellipse cx="46" cy="140" rx="16" ry="10" fill="#8d99ad" stroke="#4b2e3b" stroke-width="3"/><ellipse cx="114" cy="140" rx="16" ry="10" fill="#8d99ad" stroke="#4b2e3b" stroke-width="3"/>'},
+ ogre:{sh:'#6a4c93',co:'#c7a35b',tx:'#ffd34d',skin:'#8fd36a',
+  back:'<g fill="none" stroke-linecap="round"><path d="M32 98Q6 102 6 78Q6 56 22 58Q36 60 30 72Q25 82 16 76Q11 71 17 67" stroke="#4b2e3b" stroke-width="11"/><path d="M128 98Q154 102 154 78Q154 56 138 58Q124 60 130 72Q135 82 144 76Q149 71 143 67" stroke="#4b2e3b" stroke-width="11"/><path d="M32 98Q6 102 6 78Q6 56 22 58Q36 60 30 72Q25 82 16 76Q11 71 17 67" stroke="#8fd36a" stroke-width="5.5"/><path d="M128 98Q154 102 154 78Q154 56 138 58Q124 60 130 72Q135 82 144 76Q149 71 143 67" stroke="#8fd36a" stroke-width="5.5"/></g>',
+  gear:'<path d="M54 30l-3-14 13 9zM106 30l3-14-13 9z" fill="#e6d7a8"/>',
+  front:'<path d="M68 112l-2-9 7 5zM92 112l2-9-7 5z" fill="#fff" stroke="#4b2e3b" stroke-width="2" stroke-linejoin="round"/>'},
  classic:{sh:'#fff',co:'#ff7fa0',tx:'#e8546b',skin:'#ffe0cc',gear:BAND,gear2:'<circle cx="80" cy="45" r="7" fill="#ff5b6e"/>'},
  ninja:{sh:'#2f3560',co:'#e8546b',tx:'#ffd0da',skin:'#ffe0cc',
   back:'<path d="M118 52Q150 36 158 68Q142 58 128 70z" fill="#e8546b"/>',
@@ -145,7 +172,7 @@ const TH={
  princess:{sh:'#ff9fc4',co:'#fff',tx:'#ffd34d',skin:'#ffe0cc',
   front:'<path d="M48 40L56 20L68 34L80 14L92 34L104 20L112 40Q80 30 48 40z" fill="#ffd34d" stroke="#4b2e3b" stroke-width="3" stroke-linejoin="round"/><circle cx="80" cy="26" r="4" fill="#ff5b8a"/><circle cx="62" cy="34" r="2.6" fill="#6ec6ff"/><circle cx="98" cy="34" r="2.6" fill="#6ec6ff"/><circle cx="32" cy="104" r="4.5" fill="#ffd34d" stroke="#4b2e3b" stroke-width="2"/><circle cx="128" cy="104" r="4.5" fill="#ffd34d" stroke="#4b2e3b" stroke-width="2"/><path d="M80 142l-14-8v16zM80 142l14-8v16z" fill="#ff5b8a" stroke="#4b2e3b" stroke-width="2.5" stroke-linejoin="round"/><circle cx="80" cy="142" r="4" fill="#ff5b8a" stroke="#4b2e3b" stroke-width="2.5"/>'},
  astro:{sh:'#f2f4f8',co:'#ff9f43',tx:'#2f6bd6',skin:'#ffe0cc',gear:'',
-  front:'<circle cx="80" cy="82" r="63" fill="#bfe8ff" fill-opacity=".2" stroke="#4b2e3b" stroke-width="10"/><circle cx="80" cy="82" r="63" fill="none" stroke="#e9f1f8" stroke-width="5"/><path d="M36 56Q46 36 68 28" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".9"/><path d="M38 134Q80 158 122 134" fill="none" stroke="#4b2e3b" stroke-width="13" stroke-linecap="round"/><path d="M38 134Q80 158 122 134" fill="none" stroke="#c4cfdd" stroke-width="7" stroke-linecap="round"/>'},
+  front:'<circle cx="80" cy="82" r="63" fill="#bfe8ff" fill-opacity=".2" stroke="#4b2e3b" stroke-width="10"/><circle cx="80" cy="82" r="63" fill="none" stroke="#e9f1f8" stroke-width="5"/><path d="M36 56Q46 36 68 28" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".9"/><path d="M38 134Q80 158 122 134" fill="none" stroke="#4b2e3b" stroke-width="11" stroke-linecap="round"/><path d="M38 134Q80 158 122 134" fill="none" stroke="#c4cfdd" stroke-width="7" stroke-linecap="round"/>'},
  oni:{sh:'#ffd54a',co:'#e8546b',tx:'#d6336c',skin:'#f59a8f',
   gear:'<path d="M52 36L48 8L70 28zM108 36L112 8L90 28z" fill="#fff3c4"/>',
   front:'<path d="M50 160l9 6M110 160l-9 6M56 176l8 4M104 176l-8 4" stroke="#2b1b1b" stroke-width="5" stroke-linecap="round"/><path d="M69 109l3 7 4-7zM91 109l-3 7-4-7z" fill="#fff" stroke="#4b2e3b" stroke-width="2" stroke-linejoin="round"/>'}};
@@ -217,8 +244,8 @@ function layout(){
  const a=w-2*R,bb=h-2*R,q=Math.PI*R/2;
  catSlot=[2*a+bb*2+3.5*q,a+.5*q,a+q+bb+.5*q,2*a+2*q+bb+.5*q].map(d=>Math.round(d/P*N)%N);
  const r=`x="${SW/2}" y="${SW/2}" width="${w}" height="${h}" rx="${R}" fill="none"`;
- $('track').innerHTML=`<defs><filter id="bl" x="-5%" y="-5%" width="110%" height="110%"><feGaussianBlur stdDeviation="4"/></filter></defs>
- <rect x="${SW/2}" y="${SW/2}" width="${w}" height="${h}" rx="${R}" fill="#b5605a"/><rect x="${SW+2}" y="${SW+2}" width="${W-2*SW-4}" height="${H-2*SW-4}" rx="26" fill="none" stroke="#3a0d1a66" stroke-width="16" filter="url(#bl)"/>
+ $('track').innerHTML=`<defs><filter id="bl" x="-5%" y="-5%" width="110%" height="110%"><feGaussianBlur stdDeviation="4"/></filter>${floorDefs()}</defs>
+ <rect x="${SW/2}" y="${SW/2}" width="${w}" height="${h}" rx="${R}" fill="${floorFill()}"/><rect x="${SW+2}" y="${SW+2}" width="${W-2*SW-4}" height="${H-2*SW-4}" rx="26" fill="none" stroke="#3a0d1a66" stroke-width="16" filter="url(#bl)"/>
  <rect ${r} transform="translate(0,12)" stroke="#5a2f0d" stroke-opacity=".3" stroke-width="${SW+10}" filter="url(#bl)"/><rect ${r} transform="translate(0,8)" stroke="${K}" stroke-width="${SW+8}"/><rect ${r} stroke="${K}" stroke-width="${SW+8}"/>
  <rect ${r} stroke="#f2ead8" stroke-width="${SW+3}"/><rect ${r} transform="translate(0,2)" stroke="#d9cfb8" stroke-width="2" opacity=".0"/>
  <rect ${r} stroke="#3b5a52" stroke-width="${SW-7}"/><rect id="dash" ${r} stroke="#ffffff20" stroke-width="${SW-7}" stroke-dasharray="3 ${P/N-3}"/>`;
@@ -285,17 +312,20 @@ function menu(){state='menu';reset();
  $('card').innerHTML=chefSVG.replace('id="chef"','')+`<h2>Mi-Mi Sushi Chef</h2><p>Envoie les plats sur le tapis, les chats attrapent ce qu'ils veulent. Les plats en <b>jaune</b> sont désirés par un chat.</p>
  <button class="mode" id="m1"><b>Service Classique</b><span>Sers 8 chats sans bloquer le tapis</span></button>
  <button class="mode" id="m2"><b>All You Can Serve !!</b><span>Sers un maximum de chats jusqu'à l'échec${best?` · Record : ${best}`:''}</span></button>
- <button class="mode shop" id="m3"><b>Boutique 🛍️</b><span>Des tenues pour Mi-Mi · 💴 ${wallet}¥</span></button>`;
+ <button class="mode shop" id="m3"><b>Boutique 🛍️</b><span>Tenues et décors · 💴 ${wallet}¥</span></button>`;
  $('ov').hidden=false;$('m3').onclick=()=>shop();$('m1').onclick=()=>{endless=false;GOAL=8;$('ov').hidden=true;start()};$('m2').onclick=()=>{endless=true;GOAL=Infinity;$('ov').hidden=true;start()}}
+let shopTab='skin';
 function shop(note){state='menu';
- const tiles=SKINS.map(s=>{const has=owned.includes(s.id),on=chefSkin==s.id;
-  const btn=on?'<button class="buy on" disabled>Équipée ✓</button>':has?`<button class="buy" data-a="eq" data-id="${s.id}">Équiper</button>`:`<button class="buy" data-a="buy" data-id="${s.id}" ${wallet<s.price?'disabled':''}>${s.price}¥</button>`;
-  return `<div class="tile${on?' sel':''}">${mkChef(s.id,false)}<b>${s.name}</b>${btn}</div>`}).join('');
- $('card').innerHTML=`<h2>Boutique de Mi-Mi</h2><p class="wallet">💴 <b>${wallet}¥</b></p><div class="shop">${tiles}</div>${note?`<p>${note}</p>`:''}<button class="go alt" id="back">Retour</button>`;
+ const sk=shopTab=='skin',L=sk?SKINS:FLOORS,own=sk?owned:ownedF,cur=sk?chefSkin:floorSkin;
+ const tiles=L.map(s=>{const has=own.includes(s.id),on=cur==s.id;
+  const btn=on?'<button class="buy on" disabled>Équipé ✓</button>':has?`<button class="buy" data-a="eq" data-id="${s.id}">Équiper</button>`:`<button class="buy" data-a="buy" data-id="${s.id}" ${wallet<s.price?'disabled':''}>${s.price}¥</button>`;
+  return `<div class="tile${on?' sel':''}">${sk?mkChef(s.id,false):floorPrev(s.id)}<b>${s.name}</b>${btn}</div>`}).join('');
+ $('card').innerHTML=`<h2>Boutique de Mi-Mi</h2><p class="wallet">💴 <b>${wallet}¥</b></p><div class="tabs"><button class="tab${sk?' on':''}" data-t="skin">👘 Tenues</button><button class="tab${sk?'':' on'}" data-t="floor">🏮 Décors</button></div><div class="shop">${tiles}</div>${note?`<p>${note}</p>`:''}<button class="go alt" id="back">Retour</button>`;
  $('ov').hidden=false;
- $('card').querySelectorAll('.buy[data-a]').forEach(b=>b.onclick=()=>{const s=SKINS.find(x=>x.id==b.dataset.id),buy=b.dataset.a=='buy';
-  if(buy){if(wallet<s.price)return;wallet-=s.price;owned.push(s.id);beep(1200,.25)}
-  setSkin(s.id);shop(buy?`${s.name} est à toi !! 🎉`:'')});
+ $('card').querySelectorAll('.tab').forEach(b=>b.onclick=()=>{shopTab=b.dataset.t;shop()});
+ $('card').querySelectorAll('.buy[data-a]').forEach(b=>b.onclick=()=>{const s=L.find(x=>x.id==b.dataset.id),buy=b.dataset.a=='buy';
+  if(buy){if(wallet<s.price)return;wallet-=s.price;own.push(s.id);beep(1200,.25)}
+  if(sk)setSkin(s.id);else setFloor(s.id);shop(buy?`${s.name} est à toi !! 🎉`:'')});
  $('back').onclick=menu}
 function end(win){state='end';beep(win?1400:200,.5);wallet+=money;saveW();
  let extra='';
