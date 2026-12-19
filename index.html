@@ -24,22 +24,37 @@ h1{font:400 12px var(--display);color:var(--pink);margin:0;flex:1;min-width:0}
 .ico{width:30px;height:30px;border-radius:50%;border:2px solid var(--ink);background:var(--paper);font-size:13px;padding:0;color:var(--ink)}
 .ico.on{background:var(--mint)}
 button:focus-visible{outline:3px solid var(--nori);outline-offset:2px}
-#stage{position:relative;height:clamp(280px,48%,370px);flex:none}
-#belt{position:absolute;left:0;right:0;top:64px;bottom:64px}
-#track{position:absolute;inset:0;width:100%;height:100%}
-.dish{position:absolute;left:0;top:0;width:22px;height:22px;display:grid;place-items:center;font-size:16px;line-height:1;background:#fff;border-radius:50%;box-shadow:0 2px 0 #0002;pointer-events:none}
+#stage{position:relative;height:clamp(280px,48%,370px);flex:none;box-sizing:border-box;border:3px solid var(--ink);border-radius:26px;overflow:hidden;
+ background:radial-gradient(ellipse at 50% 42%,#fff8 0,#fff0 64%),linear-gradient(#0000 74%,#b4733a55 74%),repeating-linear-gradient(90deg,#0000 0 44px,#a9703a26 44px 46px),linear-gradient(#f6dcae,#e9bb80)}
+#belt{position:absolute;left:0;right:0;top:62px;bottom:62px}
+#track{position:absolute;inset:0;width:100%;height:100%;overflow:visible;z-index:2}
+.dish{z-index:3;position:absolute;left:0;top:0;width:22px;height:22px;display:grid;place-items:center;font-size:16px;line-height:1;background:#fff;border-radius:50%;box-shadow:0 2px 0 #0002;pointer-events:none}
 .fly{position:fixed;z-index:5;font-size:28px;pointer-events:none;transition:transform .32s cubic-bezier(.4,-.3,.5,1.1)}
-#chef{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);height:calc(100% - 46px);max-height:170px;animation:bob 2.6s ease-in-out infinite}
+#chef{position:absolute;left:50%;bottom:50px;transform:translateX(-50%);height:max(90px,calc(100% - 112px));max-height:150px;z-index:3;animation:bob 2.6s ease-in-out infinite}
 #chef.pop{animation:pop .3s}
-@keyframes bob{50%{transform:translate(-50%,-53%)}}
-@keyframes pop{50%{transform:translate(-50%,-55%) scale(1.07)}}
-.cat{position:absolute;width:50%;height:64px;display:flex;align-items:center;gap:2px;transition:opacity .45s,transform .45s}
-.cat svg{width:66px;height:64px;flex:none}
+@keyframes bob{50%{transform:translateX(-50%) translateY(-3px)}}
+@keyframes pop{50%{transform:translateX(-50%) translateY(-5px) scale(1.07)}}
+.cat{position:absolute;width:50%;height:77px;display:flex;align-items:flex-start;gap:2px;transition:opacity .45s,transform .45s}
+.cat svg{width:66px;height:77px;flex:none}
+#c0,#c1{z-index:1}.cat.sumo svg{width:76px;height:89px}#c2.sumo svg,#c3.sumo svg{margin-top:-9px}
+#c2,#c3{z-index:4}
+#counter{position:absolute;left:50%;transform:translateX(-50%);bottom:34px;width:min(64%,230px);height:22px;box-sizing:border-box;z-index:4;background:linear-gradient(#f0c28a 0 6px,#b9783f 6px);border:3px solid var(--ink);border-radius:9px;box-shadow:0 3px 0 #0003}
+.pl{display:none}
+#cash{position:absolute;right:60px;bottom:56px;z-index:4;display:flex;flex-direction:column;align-items:center;gap:3px;pointer-events:none}
+#cashN{background:var(--paper);border:2.5px solid var(--ink);border-radius:99px;padding:0 8px;font:400 12px var(--display);color:#2f7a45;font-variant-numeric:tabular-nums;white-space:nowrap}
+#cashN.up{animation:cup .3s}
+@keyframes cup{50%{transform:scale(1.18)}}
+#pile{position:relative;width:56px;height:28px}
+#pile svg{position:absolute;width:56px;height:28px;left:0;filter:none}
+.gain{position:absolute;z-index:6;pointer-events:none;font:400 13px var(--display);color:#fff;white-space:nowrap;text-shadow:-1px -1px 0 #4b2e3b,1px -1px 0 #4b2e3b,-1px 1px 0 #4b2e3b,1px 1px 0 #4b2e3b,0 2px 0 #4b2e3b;animation:gain 1.1s ease-out forwards}
+.gain.tip{color:#ffd34d;font-size:16px}
+@keyframes gain{from{transform:translateY(0)}to{transform:translateY(-30px);opacity:0}}
+@media (prefers-reduced-motion:reduce){.gain,#cashN.up{animation-duration:.01s}}
 .cat.r{flex-direction:row-reverse}
 .cat.gone{opacity:0;transform:scale(.6)}
 .cat.yum svg{animation:yum .35s}
-@keyframes yum{50%{transform:scale(1.15) rotate(-6deg)}}
-.bub{background:var(--paper);border:2px solid var(--ink);border-radius:18px;padding:4px 9px;font-weight:600;font-size:15px;white-space:nowrap;font-variant-numeric:tabular-nums}
+@keyframes yum{50%{transform:translateY(-4px) rotate(-4deg)}}
+.bub{margin-top:10px;background:var(--paper);border:2px solid var(--ink);border-radius:18px;padding:4px 9px;font-weight:600;font-size:15px;white-space:nowrap;font-variant-numeric:tabular-nums}
 .bub b{font-size:22px;font-weight:400;vertical-align:-2px}
 #lists{flex:1;min-height:0;display:grid;grid-template-columns:repeat(6,1fr);gap:5px}
 .col{display:flex;flex-direction:column-reverse;min-height:0;padding:3px 0;background:var(--paper);border:2px solid var(--ink);border-radius:99px;cursor:pointer;color:inherit;touch-action:manipulation;overflow:hidden}
@@ -70,6 +85,16 @@ button:focus-visible{outline:3px solid var(--nori);outline-offset:2px}
 .mode{display:flex;flex-direction:column;gap:2px;width:100%;margin-top:10px;padding:10px 14px;background:var(--pink);color:#fff;border:3px solid var(--ink);border-radius:20px;box-shadow:0 4px 0 var(--ink);font-family:var(--body);text-align:center}
 .mode+.mode{background:var(--nori)}
 .mode b{font:400 16px var(--display)}.mode span{font-size:13px;font-weight:500;opacity:.95}
+.mode.shop{background:#d9962b}
+.card .wallet{font:400 20px var(--display);color:#2f7a45;margin:2px 0}
+.shop{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0}
+.tile{display:flex;flex-direction:column;align-items:center;gap:4px;padding:6px 4px 8px;background:#fff;border:2.5px solid var(--ink);border-radius:16px}
+.tile.sel{background:var(--mint)}
+.tile svg{height:88px;width:auto}
+.tile b{font:400 12px var(--display)}
+.buy{font:600 13px var(--body);border:2.5px solid var(--ink);border-radius:99px;background:#ffd34d;padding:3px 12px;color:var(--ink);box-shadow:0 2px 0 var(--ink)}
+.buy:disabled{background:#e4dcd6;color:#8b7a80;box-shadow:none}.buy.on{background:var(--mint);color:var(--ink)}
+.go.alt+.go.alt{margin-left:8px}
 .go{margin-top:10px;font:400 16px var(--display);background:var(--pink);color:#fff;border:3px solid var(--ink);border-radius:99px;padding:10px 26px;box-shadow:0 4px 0 var(--ink)}
 @media (prefers-reduced-motion:reduce){#chef,.col.step i,.cat.yum svg{animation:none}}
 </style>
@@ -80,49 +105,90 @@ button:focus-visible{outline:3px solid var(--nori);outline-offset:2px}
   <button class="ico" id="snd" aria-label="Son">🔊</button>
   <button class="ico" id="pause" aria-label="Pause">⏸</button></header>
  <div id="stage">
-  <div class="cat" id="c0" style="left:0;top:0"></div>
-  <div class="cat r" id="c1" style="right:0;top:0"></div>
+  <div class="cat" id="c0" style="left:0;top:6px"></div>
+  <div class="cat r" id="c1" style="right:0;top:6px"></div>
   <div class="cat r" id="c2" style="right:0;bottom:0"></div>
   <div class="cat" id="c3" style="left:0;bottom:0"></div>
-  <div id="belt"><svg id="track"></svg><div id="chefbox"></div><div id="dishes"></div></div>
+  <div id="belt"><svg id="track"></svg><div id="chefbox"></div><div id="counter"></div><div id="cash"><div id="cashN">¥ 0</div><div id="pile"></div></div><div id="dishes"></div></div>
  </div>
  <div id="lists"></div>
 </div>
 <div id="ov"><div class="card" id="card"></div></div>
 <script>
-const D=['🍙','🍣','🍡','🍜','🍛','🍚','🥟','🍱','🍤','🍘','🥞','🥗'],N=40;let GOAL=8,endless=false,best=0;try{best=+localStorage.getItem('mimi-best')||0}catch(e){}
+const D=['🍙','🍣','🍡','🍜','🍛','🍚','🥟','🍱','🍤','🍘'],N=40;const PRICE={'🍙':3,'🍣':6,'🍡':5,'🍜':10,'🍛':10,'🍚':5,'🥟':3,'🍱':16,'🍤':4,'🍘':7};
+let money=0,shownLayers=-1,shownMoney=0;
+function tipFor(t){if(t>=30)return 0;const v=t<=10?30-(Math.max(t,1)-1)*10/9:20-(t-10)*19/20;return Math.max(1,Math.min(30,Math.round(v)))}
+function billSVG(){const paw=x=>`<g fill="#2f7a45"><ellipse cx="${x}" cy="32" rx="7" ry="5.5"/><circle cx="${x-8}" cy="25" r="2.8"/><circle cx="${x-3}" cy="21" r="2.8"/><circle cx="${x+3}" cy="21" r="2.8"/><circle cx="${x+8}" cy="25" r="2.8"/></g>`;
+ return `<svg viewBox="0 0 112 56"><rect x="2" y="2" width="108" height="52" rx="7" fill="#7fcf8a" stroke="#4b2e3b" stroke-width="4"/><rect x="9" y="9" width="94" height="38" rx="4" fill="none" stroke="#e6f9dc" stroke-width="2.5" stroke-dasharray="6 3"/>${paw(25)}${paw(87)}<circle cx="56" cy="28" r="16" fill="#c8f0c0" stroke="#2f7a45" stroke-width="3"/><text x="56" y="36" text-anchor="middle" font-size="22" font-weight="700" fill="#2f7a45" font-family="Fredoka,system-ui,sans-serif">¥</text></svg>`}
+function gain(i,txt,tip){const r=$('c'+i).getBoundingClientRect(),s=$('stage').getBoundingClientRect(),e=document.createElement('span');e.className='gain'+(tip?' tip':'');e.textContent=txt;
+ e.style.left=(r.left-s.left+(i==1||i==2?r.width-110:20))+'px';e.style.top=(r.top-s.top+(i<2?(tip?30:44):(tip?-2:8)))+'px';$('stage').appendChild(e);setTimeout(()=>e.remove(),1150)}
+function cashUI(){const L=Math.min(7,1+Math.floor(money/40));
+ if(L!=shownLayers){shownLayers=L;$('pile').style.height=(28+(L-1)*4)+'px';$('pile').innerHTML=Array.from({length:L},(_,k)=>billSVG().replace('<svg ',`<svg style="bottom:${k*4}px;transform:translateX(${(k*7)%5-2}px) rotate(${(k*37)%7-3}deg)" `)).join('')}
+ $('cashN').textContent='¥ '+money;if(money>shownMoney){const n=$('cashN');n.classList.remove('up');void n.offsetWidth;n.classList.add('up')}shownMoney=money}
+let GOAL=8,endless=false,best=0;try{best=+localStorage.getItem('mimi-best')||0}catch(e){}
 const $=id=>document.getElementById(id),rnd=a=>a[Math.random()*a.length|0];
 const K='#4b2e3b';
-const chefSVG=`<svg id="chef" viewBox="0 0 160 185" aria-label="La cheffe">
+let wallet=0,owned=['classic'],chefSkin='classic';
+try{wallet=+localStorage.getItem('mimi-wallet')||0;owned=JSON.parse(localStorage.getItem('mimi-owned')||'["classic"]');chefSkin=localStorage.getItem('mimi-skin')||'classic'}catch(e){}
+if(!Array.isArray(owned)||!owned.includes('classic'))owned=['classic'];
+if(!owned.includes(chefSkin))chefSkin='classic';
+function saveW(){try{localStorage.setItem('mimi-wallet',wallet);localStorage.setItem('mimi-owned',JSON.stringify(owned));localStorage.setItem('mimi-skin',chefSkin)}catch(e){}}
+const SKINS=[{id:'classic',name:'Mi-Mi Classique',price:0},{id:'ninja',name:'Mi-Mi Ninja',price:500},{id:'princess',name:'Mi-Mi Princesse',price:1000},{id:'astro',name:'Mi-Mi Astronaute',price:1500},{id:'oni',name:'Mi-Mi Oni',price:2000}];
+const BAND='<path d="M33 48Q80 25 127 48l-3 15Q80 41 36 63z" fill="#fff"/>';
+const TH={
+ classic:{sh:'#fff',co:'#ff7fa0',tx:'#e8546b',skin:'#ffe0cc',gear:BAND,gear2:'<circle cx="80" cy="45" r="7" fill="#ff5b6e"/>'},
+ ninja:{sh:'#2f3560',co:'#e8546b',tx:'#ffd0da',skin:'#ffe0cc',
+  back:'<path d="M118 52Q150 36 158 68Q142 58 128 70z" fill="#e8546b"/>',
+  hood:'<path d="M20 100C4 4 156 4 140 100c-2 26-17 36-27 33H47c-10 3-25-7-27-33z" fill="#3a4170"/>',
+  gear:'<path d="M33 48Q80 25 127 48l-3 15Q80 41 36 63z" fill="#8f9bb8"/>',
+  front:'<rect x="62" y="35" width="36" height="17" rx="4" fill="#cdd6ea" stroke="#4b2e3b" stroke-width="3"/><path d="M80 38l6 5.5-6 5.5-6-5.5z" fill="#6b7794"/>'},
+ princess:{sh:'#ff9fc4',co:'#fff',tx:'#ffd34d',skin:'#ffe0cc',
+  front:'<path d="M48 40L56 20L68 34L80 14L92 34L104 20L112 40Q80 30 48 40z" fill="#ffd34d" stroke="#4b2e3b" stroke-width="3" stroke-linejoin="round"/><circle cx="80" cy="26" r="4" fill="#ff5b8a"/><circle cx="62" cy="34" r="2.6" fill="#6ec6ff"/><circle cx="98" cy="34" r="2.6" fill="#6ec6ff"/><circle cx="32" cy="104" r="4.5" fill="#ffd34d" stroke="#4b2e3b" stroke-width="2"/><circle cx="128" cy="104" r="4.5" fill="#ffd34d" stroke="#4b2e3b" stroke-width="2"/><path d="M80 142l-14-8v16zM80 142l14-8v16z" fill="#ff5b8a" stroke="#4b2e3b" stroke-width="2.5" stroke-linejoin="round"/><circle cx="80" cy="142" r="4" fill="#ff5b8a" stroke="#4b2e3b" stroke-width="2.5"/>'},
+ astro:{sh:'#f2f4f8',co:'#ff9f43',tx:'#2f6bd6',skin:'#ffe0cc',gear:'',
+  front:'<circle cx="80" cy="82" r="63" fill="#bfe8ff" fill-opacity=".2" stroke="#4b2e3b" stroke-width="10"/><circle cx="80" cy="82" r="63" fill="none" stroke="#e9f1f8" stroke-width="5"/><path d="M36 56Q46 36 68 28" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".9"/><path d="M38 134Q80 158 122 134" fill="none" stroke="#4b2e3b" stroke-width="13" stroke-linecap="round"/><path d="M38 134Q80 158 122 134" fill="none" stroke="#c4cfdd" stroke-width="7" stroke-linecap="round"/>'},
+ oni:{sh:'#ffd54a',co:'#e8546b',tx:'#d6336c',skin:'#f59a8f',
+  gear:'<path d="M52 36L48 8L70 28zM108 36L112 8L90 28z" fill="#fff3c4"/>',
+  front:'<path d="M50 160l9 6M110 160l-9 6M56 176l8 4M104 176l-8 4" stroke="#2b1b1b" stroke-width="5" stroke-linecap="round"/><path d="M69 109l3 7 4-7zM91 109l-3 7-4-7z" fill="#fff" stroke="#4b2e3b" stroke-width="2" stroke-linejoin="round"/>'}};
+function mkChef(id,wid=true){const T=TH[id]||TH.classic;
+ return `<svg ${wid?'id="chef" ':''}viewBox="0 0 160 185" aria-label="La cheffe">
 <g stroke="${K}" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">
-<path d="M45 183c0-38 12-55 35-55s35 17 35 55z" fill="#fff"/>
-<path d="M63 131l17 25 17-25" fill="#ff7fa0"/>
-<text x="80" y="178" text-anchor="middle" font-size="21" font-weight="700" fill="#e8546b" stroke="none" font-family="Hiragino Maru Gothic ProN,Hiragino Sans,Noto Sans JP,Noto Sans CJK JP,sans-serif">ミミ</text>
-<path d="M24 100C10 10 150 10 136 100c-2 24-15 32-25 30H49c-10 2-23-6-25-30z" fill="#241c22"/>
-<circle cx="80" cy="84" r="50" fill="#ffe0cc"/>
+${T.back||''}
+<path d="M45 183c0-38 12-55 35-55s35 17 35 55z" fill="${T.sh}"/>
+<path d="M63 131l17 25 17-25" fill="${T.co}"/>
+<text x="80" y="169" text-anchor="middle" font-size="23" font-weight="700" fill="${T.tx}" stroke="none" font-family="Hiragino Maru Gothic ProN,Hiragino Sans,Noto Sans JP,Noto Sans CJK JP,sans-serif">ミミ</text>
+${T.hood||'<path d="M24 100C10 10 150 10 136 100c-2 24-15 32-25 30H49c-10 2-23-6-25-30z" fill="#241c22"/>'}
+<circle cx="80" cy="84" r="50" fill="${T.skin}"/>
 <path d="M30 82C22 14 138 14 130 82c-8-10-14-14-20-12-6 2-10 6-16 1-7 5-12 5-18 0-7 5-12 5-18-1-7 5-13 3-19 0-4 4-6 7-9 12z" fill="#241c22"/>
-<path d="M33 48Q80 25 127 48l-3 15Q80 41 36 63z" fill="#fff"/>
+${T.gear||''}
 </g>
-<circle cx="80" cy="45" r="7" fill="#ff5b6e"/>
+${T.gear2||''}
+<ellipse cx="62" cy="33" rx="22" ry="5" fill="#fff" opacity=".2"/><path d="M33 106Q80 150 127 106Q124 128 80 134Q36 128 33 106z" fill="#e9a88f" opacity=".28"/>
 <ellipse cx="51" cy="107" rx="13" ry="8" fill="#ff9db0" opacity=".75"/><ellipse cx="109" cy="107" rx="13" ry="8" fill="#ff9db0" opacity=".75"/>
 <ellipse cx="58" cy="90" rx="8" ry="11" fill="#241c22"/><ellipse cx="102" cy="90" rx="8" ry="11" fill="#241c22"/>
 <circle cx="61" cy="85" r="3.5" fill="#fff"/><circle cx="105" cy="85" r="3.5" fill="#fff"/><circle cx="55" cy="96" r="1.8" fill="#fff"/><circle cx="99" cy="96" r="1.8" fill="#fff"/>
 <path d="M65 108q15 20 30 0z" fill="#e8546b" stroke="${K}" stroke-width="3" stroke-linejoin="round"/>
-</svg>`;
+${T.front||''}
+</svg>`}
+let chefSVG=mkChef(chefSkin);
+function setSkin(id){chefSkin=id;chefSVG=mkChef(id);const c=$('chef');if(c)c.outerHTML=chefSVG;saveW()}
+
 const SK=[
- {f:'#9ba0a8',s:'#26262b',eye:'#3fbf5f',m:'#e9e9ec'},
- {f:'#f6b26b',s:'#b9521a',eye:'#7a4520',m:'#fff0dc',pirate:1},
- {f:'#fffdf8',eye:'#59a8e8',m:'#fff'},
- {f:'#393540',eye:'#f2c230',m:'#57515e'},
- {f:'#f3e4cc',eye:'#3f8fe0',m:'#6d4c41',ear:'#6d4c41'},
- {f:'#fff8ee',eye:'#8a9a2b',m:'#fff',ear:'#f09a3e',patch:1}];
+ {b:'#7fb7e6',f:'#9ba0a8',s:'#26262b',eye:'#3fbf5f',m:'#e9e9ec'},
+ {b:'#e96d6d',f:'#f6b26b',s:'#b9521a',eye:'#7a4520',m:'#fff0dc',pirate:1},
+ {b:'#ffd1dc',f:'#fffdf8',eye:'#59a8e8',m:'#fff'},
+ {b:'#9ad3a0',f:'#393540',eye:'#f2c230',m:'#57515e'},
+ {b:'#c9a7f0',f:'#f3e4cc',eye:'#3f8fe0',m:'#6d4c41',ear:'#6d4c41'},
+ {b:'#ffcf7a',f:'#fff8ee',eye:'#8a9a2b',m:'#fff',ear:'#f09a3e',patch:1}];
+const SUMO={f:'#f3dcb8',s:'#c98e50',eye:'#4a2f18',m:'#fff6e6',sumo:1};
 function catSVG(c,happy){
  const eye=x=>happy?`<path d="M${x-9} 55q9-13 18 0" fill="none" stroke="${c.f=='#393540'?'#f2c230':K}" stroke-width="3.5" stroke-linecap="round"/>`
   :`<circle cx="${x}" cy="53" r="11" fill="${c.eye}" stroke="${K}" stroke-width="2.5"/><ellipse cx="${x}" cy="53" rx="5" ry="8" fill="#17110f"/><circle cx="${x+4}" cy="48" r="3.2" fill="#fff"/>`;
- return `<svg viewBox="0 0 120 116"><g stroke="${K}" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">
+ return `<svg viewBox="0 0 120 140">${c.sumo?`<ellipse cx="11" cy="104" rx="10" ry="15" fill="${c.f}" stroke="${K}" stroke-width="3"/><ellipse cx="109" cy="104" rx="10" ry="15" fill="${c.f}" stroke="${K}" stroke-width="3"/><ellipse cx="60" cy="118" rx="52" ry="34" fill="${c.f}" stroke="${K}" stroke-width="3"/><ellipse cx="42" cy="108" rx="16" ry="8" fill="#fff" opacity=".35"/><path d="M10 112Q60 136 110 112L111 125Q60 150 9 125z" fill="#7a3fb0" stroke="${K}" stroke-width="3" stroke-linejoin="round"/><path d="M16 119Q60 141 104 119" fill="none" stroke="#ffd34d" stroke-width="3" stroke-linecap="round"/><g transform="translate(60 2) scale(.84) translate(-60 0)">`:`<path d="M20 140Q20 106 60 106Q100 106 100 140z" fill="${c.b||'#a8d8ea'}" stroke="${K}" stroke-width="3" stroke-linejoin="round"/>`}<g stroke="${K}" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">
  <path d="M16 48L13 5l37 22zM104 48l3-43-37 22z" fill="${c.ear||c.f}"/>
  <path d="M23 31l-1-15 14 8zM97 31l1-15-14 8z" fill="#ff9db0" stroke="none"/>
- <ellipse cx="60" cy="64" rx="51" ry="47" fill="${c.f}"/></g>
+ <ellipse cx="60" cy="64" rx="${c.sumo?56:51}" ry="${c.sumo?49:47}" fill="${c.f}"/></g>
+ <path d="M9 64A51 47 0 0 0 111 64Q60 94 9 64z" fill="#000" opacity=".09"/><ellipse cx="38" cy="33" rx="17" ry="8" transform="rotate(-22 38 33)" fill="#fff" opacity=".35"/>
+ ${c.sumo?`<g stroke="${K}" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><path d="M40 22Q60 8 80 22Q60 16 40 22z" fill="#241c22"/><ellipse cx="60" cy="9" rx="14" ry="8" fill="#241c22"/><path d="M52 8Q60 4 68 8" fill="none" stroke="#fff" stroke-width="2" opacity=".5"/></g><ellipse cx="22" cy="78" rx="12" ry="9" fill="#ff9db0" opacity=".5"/><ellipse cx="98" cy="78" rx="12" ry="9" fill="#ff9db0" opacity=".5"/>`:`<path d="M36 111Q60 128 84 111" fill="none" stroke="#ff6f8e" stroke-width="7" stroke-linecap="round"/><circle cx="60" cy="120" r="6" fill="#ffd34d" stroke="${K}" stroke-width="2.5"/>`}
  ${c.patch?'<path d="M25 33q22-20 33 3-18 8-33-3z" fill="#f09a3e"/><path d="M95 33q-22-20-33 3 18 8 33-3z" fill="#3b3438"/>':''}
  ${c.s?`<g stroke="${c.s}" stroke-width="6" stroke-linecap="round" fill="none"><path d="M60 21v16M42 24l4 13M78 24l-4 13M13 58l15 3M15 75l14-1M107 58l-15 3M105 75l-14-1"/></g>`:''}
  <ellipse cx="60" cy="83" rx="29" ry="21" fill="${c.m}"/>
@@ -130,9 +196,10 @@ function catSVG(c,happy){
  <ellipse cx="23" cy="77" rx="10" ry="6" fill="#ff9db0" opacity=".65"/><ellipse cx="97" cy="77" rx="10" ry="6" fill="#ff9db0" opacity=".65"/>
  <path d="M54 72h12l-6 7z" fill="#ff6f8e"/>
  <path d="M60 79q-1 13-15 5M60 79q1 13 15 5" fill="none" stroke="${c.ear=='#6d4c41'||c.f=='#393540'?'#ffb3c2':K}" stroke-width="3" stroke-linecap="round"/>
- </svg>`}
+ ${c.sumo?'</g>':''}</svg>`}
 $('chefbox').outerHTML=chefSVG;
 
+function nextDish(nb){let run=0;while(run<nb.length&&nb[run]==nb[0])run++;if(nb.length&&run<4&&Math.random()<.5)return nb[0];return rnd(D.filter(d=>d!=nb[0]))}
 let belt,lists,cats,score,offset,step,idle,state='menu',fast=false,muted=false,ac;
 let W,H,R,SW=30,P,slotEls=[],catSlot=[];
 function beep(f,d=.1){if(muted)return;try{ac=ac||new (window.AudioContext||webkitAudioContext)();ac.resume();
@@ -150,7 +217,11 @@ function layout(){
  const a=w-2*R,bb=h-2*R,q=Math.PI*R/2;
  catSlot=[2*a+bb*2+3.5*q,a+.5*q,a+q+bb+.5*q,2*a+2*q+bb+.5*q].map(d=>Math.round(d/P*N)%N);
  const r=`x="${SW/2}" y="${SW/2}" width="${w}" height="${h}" rx="${R}" fill="none"`;
- $('track').innerHTML=`<rect ${r} stroke="${K}" stroke-width="${SW+4}"/><rect ${r} stroke="#2f4a43" stroke-width="${SW-1}"/><rect id="dash" ${r} stroke="#ffffff18" stroke-width="${SW-1}" stroke-dasharray="3 ${P/N-3}"/>`;
+ $('track').innerHTML=`<defs><filter id="bl" x="-5%" y="-5%" width="110%" height="110%"><feGaussianBlur stdDeviation="4"/></filter></defs>
+ <rect x="${SW/2}" y="${SW/2}" width="${w}" height="${h}" rx="${R}" fill="#b5605a"/><rect x="${SW+2}" y="${SW+2}" width="${W-2*SW-4}" height="${H-2*SW-4}" rx="26" fill="none" stroke="#3a0d1a66" stroke-width="16" filter="url(#bl)"/>
+ <rect ${r} transform="translate(0,12)" stroke="#5a2f0d" stroke-opacity=".3" stroke-width="${SW+10}" filter="url(#bl)"/><rect ${r} transform="translate(0,8)" stroke="${K}" stroke-width="${SW+8}"/><rect ${r} stroke="${K}" stroke-width="${SW+8}"/>
+ <rect ${r} stroke="#f2ead8" stroke-width="${SW+3}"/><rect ${r} transform="translate(0,2)" stroke="#d9cfb8" stroke-width="2" opacity=".0"/>
+ <rect ${r} stroke="#3b5a52" stroke-width="${SW-7}"/><rect id="dash" ${r} stroke="#ffffff20" stroke-width="${SW-7}" stroke-dasharray="3 ${P/N-3}"/>`;
  sizeLists()}
 function sizeLists(){const c=document.querySelector('.col');if(c)document.documentElement.style.setProperty('--fs',Math.min(28,Math.max(10,(c.clientHeight-58)/9*.88))+'px')}
 addEventListener('resize',layout);
@@ -158,19 +229,20 @@ function newCat(i){const used=cats.filter((c,j)=>c&&j!=i).map(c=>c.skin),prev=ca
  let pool=SK.filter(s=>!used.includes(s)&&s!==prev);
  const taken=cats.filter((c,j)=>c&&j!=i).map(c=>c.d);
  let d=rnd(D);if(taken.includes(d))d=rnd(D);
- cats[i]={skin:rnd(pool),d,n:6+(Math.random()*3|0),ready:true};drawCat(i);$('c'+i).classList.remove('gone')}
-function drawCat(i){const c=cats[i];$('c'+i).innerHTML=catSVG(c.skin,!c.n)+`<span class="bub">${c.n?`<b>${c.d}</b> ×${c.n}`:'Miam ! 💕'}</span>`}
+ const sumo=endless&&score>=8&&!used.includes(SUMO)&&Math.random()<.25;
+ cats[i]=sumo?{skin:SUMO,d,n:8+(Math.random()*5|0),ready:true,t:0}:{skin:rnd(pool),d,n:6+(Math.random()*3|0),ready:true,t:0};drawCat(i);$('c'+i).classList.remove('gone')}
+function drawCat(i){const c=cats[i];$('c'+i).classList.toggle('sumo',!!c.skin.sumo);$('c'+i).innerHTML=catSVG(c.skin,!c.n)+`<span class="bub">${c.n?`<b>${c.d}</b> ×${c.n}`:'Miam ! 💕'}</span>`}
 function renderList(i){const el=$('lists').children[i];el.innerHTML=lists[i].map(e=>`<i>${e}</i>`).join('');
  el.setAttribute('aria-label','Envoyer '+lists[i][9])}
 function hints(){const w=cats.filter(c=>c.ready&&c.n).map(c=>c.d),full=belt.filter(Boolean).length>=N;
  [...$('lists').children].forEach((el,i)=>{el.classList.toggle('want',w.includes(lists[i][9]));el.disabled=full})}
 function hud(){const n=belt.filter(Boolean).length;$('score').textContent=endless?`🐱 ${score}`:`🐱 ${score}/${GOAL}`;
- $('count').textContent=`🍽️ ${n}/${N}`;$('count').classList.toggle('hot',n>=40);hints()}
+ $('count').textContent=`🍽️ ${n}/${N}`;$('count').classList.toggle('hot',n>=40);hints();cashUI()}
 let game=0;
 function reset(){game++;belt=Array(N).fill(null);slotEls.forEach(e=>e.remove());
  slotEls=belt.map(()=>{const e=document.createElement('div');e.className='dish';e.hidden=true;$('dishes').appendChild(e);return e});
- lists=Array.from({length:6},()=>Array.from({length:10},()=>rnd(D)));
- score=offset=step=idle=0;cats=[];
+ lists=Array.from({length:6},()=>(()=>{const a=[];for(let k=0;k<10;k++)a.unshift(nextDish(a));return a})());
+ score=offset=step=idle=money=0;shownLayers=-1;shownMoney=0;cats=[];
  cats[0]={skin:SK[0],d:rnd(D),n:6+(Math.random()*3|0),ready:true};
  cats[1]={skin:SK[1],d:rnd(D),n:6+(Math.random()*3|0),ready:true};
  drawCat(0);drawCat(1);newCat(2);newCat(3);
@@ -181,7 +253,7 @@ function send(i,btn){if(state!='play')return;
  const ent=Math.round((catSlot[2]+catSlot[3])/2);let s=-1;
  for(let k=0;k<N&&s<0;k++)for(const sg of[1,-1]){const j=((ent-step+sg*k)%N+N)%N;if(!belt[j]){s=j;break}}
  if(s<0)return;
- const e=lists[i].pop();lists[i].unshift(rnd(D));
+ const e=lists[i].pop();lists[i].unshift(nextDish(lists[i]));
  const last=btn.lastElementChild.getBoundingClientRect();
  renderList(i);btn.classList.remove('step');void btn.offsetWidth;btn.classList.add('step');
  belt[s]={e,fly:true};const g=game,f=document.createElement('span');f.className='fly';f.textContent=e;
@@ -193,8 +265,8 @@ function send(i,btn){if(state!='play')return;
  beep(520,.07);hud()}
 function tick(){step++;let ate=false;
  cats.forEach((c,i)=>{if(!c.ready||!c.n)return;const j=((catSlot[i]-step)%N+N)%N,x=belt[j];
-  if(x&&!x.fly&&x.e==c.d){belt[j]=null;c.n--;ate=true;drawCat(i);const el=$('c'+i);el.classList.remove('yum');void el.offsetWidth;el.classList.add('yum');beep(880,.12);
-   if(!c.n){c.ready=false;score++;beep(1200,.3);const g=game;
+  if(x&&!x.fly&&x.e==c.d){belt[j]=null;c.n--;ate=true;money+=PRICE[c.d];gain(i,'+'+PRICE[c.d]+'¥');drawCat(i);const el=$('c'+i);el.classList.remove('yum');void el.offsetWidth;el.classList.add('yum');beep(880,.12);
+   if(!c.n){c.ready=false;score++;beep(1200,.3);const g=game;const tp=tipFor(c.t||0);if(tp){money+=tp;gain(i,'Pourboire +'+tp+'¥ 💚',1)}
     if(score>=GOAL){end(true)}else{
      setTimeout(()=>{if(g==game)el.classList.add('gone')},900);
      setTimeout(()=>{if(g==game){newCat(i);idle=0;hud()}},1450)}}}});
@@ -203,24 +275,35 @@ function tick(){step++;let ate=false;
  hud()}
 let prevT=0;
 function loop(t){const dt=Math.min(.05,(t-prevT)/1000);prevT=t;
- if(state=='play'){offset+=dt*(fast?10.4:5.12);while(Math.floor(offset)>step&&state=='play')tick()}
+ if(state=='play'){cats.forEach(c=>{if(c&&c.ready&&c.n)c.t=(c.t||0)+dt});offset+=dt*(fast?10.4:5.12);while(Math.floor(offset)>step&&state=='play')tick()}
  if(belt)belt.forEach((x,j)=>{const e=slotEls[j];if(!x||x.fly){e.hidden=true;return}
   e.hidden=false;if(e.textContent!=x.e)e.textContent=x.e;const p=pt((j+offset)/N*P);e.style.transform=`translate(${p[0]-11}px,${p[1]-11}px)`});
  const d=$('dash');if(d)d.style.strokeDashoffset=-offset*P/N;
  requestAnimationFrame(loop)}
-function show(html,btn,fn,alt){$('card').innerHTML=html+`<button class="go" id="go">${btn}</button>`+(alt?`<br><button class="go alt" id="alt">Menu</button>`:'');$('ov').hidden=false;$('go').onclick=()=>{$('ov').hidden=true;fn()};if(alt)$('alt').onclick=()=>{$('ov').hidden=true;alt()}}
+function show(html,btn,fn,alt,shp){$('card').innerHTML=html+`<button class="go" id="go">${btn}</button>`+(alt?`<br><button class="go alt" id="alt">Menu</button>`+(shp?`<button class="go alt" id="shp">🛍️ Boutique</button>`:''):'');$('ov').hidden=false;$('go').onclick=()=>{$('ov').hidden=true;fn()};if(alt)$('alt').onclick=()=>{$('ov').hidden=true;alt()};if(shp)$('shp').onclick=()=>shp()}
 function menu(){state='menu';reset();
  $('card').innerHTML=chefSVG.replace('id="chef"','')+`<h2>Mi-Mi Sushi Chef</h2><p>Envoie les plats sur le tapis, les chats attrapent ce qu'ils veulent. Les plats en <b>jaune</b> sont désirés par un chat.</p>
  <button class="mode" id="m1"><b>Service Classique</b><span>Sers 8 chats sans bloquer le tapis</span></button>
- <button class="mode" id="m2"><b>All You Can Serve !!</b><span>Sers un maximum de chats jusqu'à l'échec${best?` · Record : ${best}`:''}</span></button>`;
- $('ov').hidden=false;$('m1').onclick=()=>{endless=false;GOAL=8;$('ov').hidden=true;start()};$('m2').onclick=()=>{endless=true;GOAL=Infinity;$('ov').hidden=true;start()}}
-function end(win){state='end';beep(win?1400:200,.5);
+ <button class="mode" id="m2"><b>All You Can Serve !!</b><span>Sers un maximum de chats jusqu'à l'échec${best?` · Record : ${best}`:''}</span></button>
+ <button class="mode shop" id="m3"><b>Boutique 🛍️</b><span>Des tenues pour Mi-Mi · 💴 ${wallet}¥</span></button>`;
+ $('ov').hidden=false;$('m3').onclick=()=>shop();$('m1').onclick=()=>{endless=false;GOAL=8;$('ov').hidden=true;start()};$('m2').onclick=()=>{endless=true;GOAL=Infinity;$('ov').hidden=true;start()}}
+function shop(note){state='menu';
+ const tiles=SKINS.map(s=>{const has=owned.includes(s.id),on=chefSkin==s.id;
+  const btn=on?'<button class="buy on" disabled>Équipée ✓</button>':has?`<button class="buy" data-a="eq" data-id="${s.id}">Équiper</button>`:`<button class="buy" data-a="buy" data-id="${s.id}" ${wallet<s.price?'disabled':''}>${s.price}¥</button>`;
+  return `<div class="tile${on?' sel':''}">${mkChef(s.id,false)}<b>${s.name}</b>${btn}</div>`}).join('');
+ $('card').innerHTML=`<h2>Boutique de Mi-Mi</h2><p class="wallet">💴 <b>${wallet}¥</b></p><div class="shop">${tiles}</div>${note?`<p>${note}</p>`:''}<button class="go alt" id="back">Retour</button>`;
+ $('ov').hidden=false;
+ $('card').querySelectorAll('.buy[data-a]').forEach(b=>b.onclick=()=>{const s=SKINS.find(x=>x.id==b.dataset.id),buy=b.dataset.a=='buy';
+  if(buy){if(wallet<s.price)return;wallet-=s.price;owned.push(s.id);beep(1200,.25)}
+  setSkin(s.id);shop(buy?`${s.name} est à toi !! 🎉`:'')});
+ $('back').onclick=menu}
+function end(win){state='end';beep(win?1400:200,.5);wallet+=money;saveW();
  let extra='';
  if(endless){let rec=score>best&&score>0;if(rec){best=score;try{localStorage.setItem('mimi-best',best)}catch(e){}}
   extra=`<p class="big">🐱 ${score} ${score>1?'chats servis':'chat servi'}</p><p>${rec?'Nouveau record !! 🎉':'Record : '+best}</p>`}
- show(win?`<div class="trio">${catSVG(SK[0],true)}${chefSVG.replace('id="chef"','')}${catSVG(SK[1],true)}<i>💕</i><i>💖</i><i>💗</i><i>💕</i><i>💓</i></div><h2>Sushi Master !</h2><p>8 chats repartent le ventre plein. 🍣💕</p>`
-  :`${catSVG(SK[0],false)}<h2>Tapis bloqué…</h2>`+(endless?'':`<p>Un tour complet sans qu'aucun chat ne puisse manger. Tu en avais servi ${score} sur ${GOAL}.</p>`)+extra,
-  win?'Rejouer':'Réessayer',start,menu)}
+ show(win?`<div class="trio">${catSVG(SK[0],true)}${chefSVG.replace('id="chef"','')}${catSVG(SK[1],true)}<i>💕</i><i>💖</i><i>💗</i><i>💕</i><i>💓</i></div><h2>Sushi Master !</h2><p>8 chats repartent le ventre plein. 🍣💕</p><p>💴 <b>+${money}¥</b> · total ${wallet}¥</p>`
+  :`${catSVG(SK[0],false)}<h2>Tapis bloqué…</h2>`+(endless?'':`<p>Un tour complet sans qu'aucun chat ne puisse manger. Tu en avais servi ${score} sur ${GOAL}.</p>`)+extra+`<p>💴 <b>+${money}¥</b> · total ${wallet}¥</p>`,
+  win?'Rejouer':'Réessayer',start,menu,shop)}
 function start(){reset();state='play'}
 for(let i=0;i<6;i++){const b=document.createElement('button');b.className='col';b.onclick=()=>send(i,b);$('lists').appendChild(b)}
 $('fast').onclick=e=>{fast=!fast;e.currentTarget.classList.toggle('on',fast)};
