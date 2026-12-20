@@ -100,8 +100,9 @@ button:focus-visible{outline:3px solid var(--nori);outline-offset:2px}
 .fw{transform-box:fill-box;transform-origin:50% 100%;animation:sway 2.8s ease-in-out infinite alternate}
 @keyframes sway{from{transform:rotate(-8deg)}to{transform:rotate(8deg)}}
 @media (prefers-reduced-motion:reduce){.wv,.tw,.fw{animation:none}}
+.emo{display:grid;grid-template-columns:repeat(5,1fr);gap:4px 2px;font-size:17px;line-height:1.1;padding:12px 4px;width:100%;box-sizing:border-box;min-height:88px;align-content:center}
 .tabs{display:flex;gap:6px;justify-content:center;margin:6px 0}
-.tab{font:400 13px var(--display);border:2.5px solid var(--ink);border-radius:99px;background:#fff;padding:4px 12px;color:var(--ink)}
+.tab{font:400 12px var(--display);border:2.5px solid var(--ink);border-radius:99px;background:#fff;padding:4px 9px;color:var(--ink)}
 .tab.on{background:var(--pink);color:#fff}
 .go.alt+.go.alt{margin-left:8px}
 .go{margin-top:10px;font:400 16px var(--display);background:var(--pink);color:#fff;border:3px solid var(--ink);border-radius:99px;padding:10px 26px;box-shadow:0 4px 0 var(--ink)}
@@ -124,7 +125,7 @@ button:focus-visible{outline:3px solid var(--nori);outline-offset:2px}
 </div>
 <div id="ov"><div class="card" id="card"></div></div>
 <script>
-const D=['🍙','🍣','🍡','🍜','🍛','🍚','🥟','🍱','🍤','🍘'],N=40;const PRICE={'🍙':3,'🍣':6,'🍡':5,'🍜':10,'🍛':10,'🍚':5,'🥟':3,'🍱':16,'🍤':4,'🍘':7};
+let D=['🍙','🍣','🍡','🍜','🍛','🍚','🥟','🍱','🍤','🍘'];const N=40;let PRICE={'🍙':3,'🍣':6,'🍡':5,'🍜':10,'🍛':10,'🍚':5,'🥟':3,'🍱':16,'🍤':4,'🍘':7};
 let money=0,shownLayers=-1,shownMoney=0;
 function tipFor(t){if(t>=30)return 0;const v=t<=10?30-(Math.max(t,1)-1)*10/9:20-(t-10)*19/20;return Math.max(1,Math.min(30,Math.round(v)))}
 function billSVG(){const paw=x=>`<g fill="#2f7a45"><ellipse cx="${x}" cy="32" rx="7" ry="5.5"/><circle cx="${x-8}" cy="25" r="2.8"/><circle cx="${x-3}" cy="21" r="2.8"/><circle cx="${x+3}" cy="21" r="2.8"/><circle cx="${x+8}" cy="25" r="2.8"/></g>`;
@@ -141,7 +142,7 @@ let wallet=0,owned=['classic'],chefSkin='classic';
 try{wallet=+localStorage.getItem('mimi-wallet')||0;owned=JSON.parse(localStorage.getItem('mimi-owned')||'["classic"]');chefSkin=localStorage.getItem('mimi-skin')||'classic'}catch(e){}
 if(!Array.isArray(owned)||!owned.includes('classic'))owned=['classic'];
 if(!owned.includes(chefSkin))chefSkin='classic';
-function saveW(){try{localStorage.setItem('mimi-ownedf',JSON.stringify(ownedF));localStorage.setItem('mimi-floor',floorSkin);localStorage.setItem('mimi-wallet',wallet);localStorage.setItem('mimi-owned',JSON.stringify(owned));localStorage.setItem('mimi-skin',chefSkin)}catch(e){}}
+function saveW(){try{localStorage.setItem('mimi-ownedm',JSON.stringify(ownedM));localStorage.setItem('mimi-menu',menuSkin);localStorage.setItem('mimi-ownedf',JSON.stringify(ownedF));localStorage.setItem('mimi-floor',floorSkin);localStorage.setItem('mimi-wallet',wallet);localStorage.setItem('mimi-owned',JSON.stringify(owned));localStorage.setItem('mimi-skin',chefSkin)}catch(e){}}
 let ownedF=['classic'],floorSkin='classic';
 try{ownedF=JSON.parse(localStorage.getItem('mimi-ownedf')||'["classic"]');floorSkin=localStorage.getItem('mimi-floor')||'classic'}catch(e){}
 if(!Array.isArray(ownedF)||!ownedF.includes('classic'))ownedF=['classic'];
@@ -188,9 +189,25 @@ function floorMarkup(id,x,y,w,h,p,rx){
  return `${clip}<g clip-path="url(#${p}c)">${g}</g>`}
 function floorPrev(id){return `<svg viewBox="0 0 100 88">${floorMarkup(id,2,2,96,84,'pv'+id,14)}<rect x="2" y="2" width="96" height="84" rx="14" fill="none" stroke="#4b2e3b" stroke-width="3"/></svg>`}
 function setFloor(id){floorSkin=id;saveW();layout()}
-const SKINS=[{id:'classic',name:'Mi-Mi Classique',price:0},{id:'ninja',name:'Mi-Mi Ninja',price:500},{id:'knight',name:'Mi-Mi Chevalier',price:500},{id:'beach',name:'Mi-Mi Plage',price:1000},{id:'princess',name:'Mi-Mi Princesse',price:1000},{id:'astro',name:'Mi-Mi Astronaute',price:1500},{id:'oni',name:'Mi-Mi Oni',price:2000},{id:'foot',name:'Mi-Mi Footballeuse',price:2000},{id:'ogre',name:'Mi-Mi Ogre Vert',price:3000}];
+let ownedM=['jp'],menuSkin='jp';
+try{ownedM=JSON.parse(localStorage.getItem('mimi-ownedm')||'["jp"]');menuSkin=localStorage.getItem('mimi-menu')||'jp'}catch(e){}
+if(!Array.isArray(ownedM)||!ownedM.includes('jp'))ownedM=['jp'];
+if(!ownedM.includes(menuSkin))menuSkin='jp';
+const MENUS={
+ jp:[['🍙',3],['🍣',6],['🍡',5],['🍜',10],['🍛',10],['🍚',5],['🥟',3],['🍱',16],['🍤',4],['🍘',7]],
+ pat:[['🍰',16],['🧁',7],['🍦',4],['🍭',3],['🍪',3],['🍨',10],['🥐',6],['🍮',5],['🥮',10],['🍩',5]],
+ bar:[['☕️',4],['🧋',5],['🍶',10],['🍵',5],['🍺',6],['🍸',10],['🍷',16],['🧉',3],['🍹',7],['🥛',3]]};
+const MENULIST=[{id:'jp',name:'Menu japonais',price:0},{id:'pat',name:'Mi-Mi Pâtisserie',price:5000},{id:'bar',name:'Mi-Mi café Bar',price:5000}];
+function applyMenu(id){D=MENUS[id].map(x=>x[0]);PRICE=Object.fromEntries(MENUS[id])}
+applyMenu(menuSkin);
+function setMenu(id){menuSkin=id;applyMenu(id);saveW()}
+function menuPrev(id){return `<div class="emo">${MENUS[id].map(x=>`<span>${x[0]}</span>`).join('')}</div>`}
+const SKINS=[{id:'classic',name:'Mi-Mi Classique',price:0},{id:'ninja',name:'Mi-Mi Ninja',price:500},{id:'knight',name:'Mi-Mi Chevalier',price:500},{id:'noel',name:'Mi-Mi Noël',price:500},{id:'beach',name:'Mi-Mi Plage',price:1000},{id:'princess',name:'Mi-Mi Princesse',price:1000},{id:'astro',name:'Mi-Mi Astronaute',price:1500},{id:'oni',name:'Mi-Mi Oni',price:2000},{id:'foot',name:'Mi-Mi Footballeuse',price:2000},{id:'ogre',name:'Mi-Mi Ogre Vert',price:3000}];
 const BAND='<path d="M33 48Q80 25 127 48l-3 15Q80 41 36 63z" fill="#fff"/>';
 const TH={
+ noel:{sh:'#d62839',co:'#fff',tx:'#fff',skin:'#ffe0cc',
+  gear:'<path d="M36 50C40 14 84 4 112 18C130 28 138 44 140 60C124 46 110 38 80 36Q56 38 36 50z" fill="#d62839"/><path d="M33 48Q80 25 127 48l-3 15Q80 41 36 63z" fill="#fff"/><circle cx="140" cy="62" r="9" fill="#fff"/>',
+  front:'<rect x="47" y="177" width="66" height="8" fill="#2b1b1b"/><rect x="74" y="175.5" width="12" height="11" rx="2" fill="#ffd34d" stroke="#4b2e3b" stroke-width="2"/>'},
  beach:{sh:'#ffe0cc',co:'#ffe0cc',tx:'#ff8fb8',skin:'#ffe0cc',gear:'',
   back:'<path d="M112 46Q134 40 135 14" fill="none" stroke="#4b2e3b" stroke-width="11"/><path d="M112 46Q134 40 135 14" fill="none" stroke="#ff9f43" stroke-width="5.5"/><rect x="129" y="5" width="12" height="9" rx="3" fill="#ffd34d" stroke="#4b2e3b" stroke-width="2.5"/>',
   front:'<path d="M58 183V148Q58 135 67 132L72 150H88L93 132Q102 135 102 148V183z" fill="#ff8fb8" stroke="#4b2e3b" stroke-width="3" stroke-linejoin="round"/><path d="M62 150Q80 160 98 150" fill="none" stroke="#ffd1e3" stroke-width="3" stroke-linecap="round"/><text x="80" y="173" text-anchor="middle" font-size="19" font-weight="700" fill="#fff" font-family="Hiragino Maru Gothic ProN,Hiragino Sans,Noto Sans JP,Noto Sans CJK JP,sans-serif">ミミ</text><path d="M26 54Q80 24 134 54" fill="none" stroke="#4b2e3b" stroke-width="10" stroke-linecap="round"/><path d="M26 54Q80 24 134 54" fill="none" stroke="#1fa8c9" stroke-width="5" stroke-linecap="round"/><rect x="46" y="33" width="68" height="28" rx="13" fill="#5fd0e8" stroke="#4b2e3b" stroke-width="3"/><rect x="52" y="38" width="56" height="18" rx="9" fill="#d9f6ff" stroke="#4b2e3b" stroke-width="2"/><path d="M60 44Q66 41 74 42" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/>'},
@@ -351,20 +368,22 @@ function menu(){state='menu';reset();
  $('card').innerHTML=chefSVG.replace('id="chef"','')+`<h2>Mi-Mi Sushi Chef</h2><p>Envoie les plats sur le tapis, les chats attrapent ce qu'ils veulent. Les plats en <b>jaune</b> sont désirés par un chat.</p>
  <button class="mode" id="m1"><b>Service Classique</b><span>Sers 8 chats sans bloquer le tapis</span></button>
  <button class="mode" id="m2"><b>All You Can Serve !!</b><span>Sers un maximum de chats jusqu'à l'échec${best?` · Record : ${best}`:''}</span></button>
- <button class="mode shop" id="m3"><b>Boutique 🛍️</b><span>Tenues et décors · 💴 ${wallet}¥</span></button>`;
+ <button class="mode shop" id="m3"><b>Boutique 🛍️</b><span>Tenues, décors et menus · 💴 ${wallet}¥</span></button>`;
  $('ov').hidden=false;$('m3').onclick=()=>shop();$('m1').onclick=()=>{endless=false;GOAL=8;$('ov').hidden=true;start()};$('m2').onclick=()=>{endless=true;GOAL=Infinity;$('ov').hidden=true;start()}}
 let shopTab='skin';
 function shop(note){state='menu';
- const sk=shopTab=='skin',L=sk?SKINS:FLOORS,own=sk?owned:ownedF,cur=sk?chefSkin:floorSkin;
+ const T={skin:[SKINS,owned,chefSkin,s=>mkChef(s.id,false),setSkin],floor:[FLOORS,ownedF,floorSkin,s=>floorPrev(s.id),setFloor],menu:[MENULIST,ownedM,menuSkin,s=>menuPrev(s.id),setMenu]}[shopTab];
+ const [L,own,cur,prev,apply]=T;
  const tiles=L.map(s=>{const has=own.includes(s.id),on=cur==s.id;
   const btn=on?'<button class="buy on" disabled>Équipé ✓</button>':has?`<button class="buy" data-a="eq" data-id="${s.id}">Équiper</button>`:`<button class="buy" data-a="buy" data-id="${s.id}" ${wallet<s.price?'disabled':''}>${s.price}¥</button>`;
-  return `<div class="tile${on?' sel':''}">${sk?mkChef(s.id,false):floorPrev(s.id)}<b>${s.name}</b>${btn}</div>`}).join('');
- $('card').innerHTML=`<h2>Boutique de Mi-Mi</h2><p class="wallet">💴 <b>${wallet}¥</b></p><div class="tabs"><button class="tab${sk?' on':''}" data-t="skin">👘 Tenues</button><button class="tab${sk?'':' on'}" data-t="floor">🏮 Décors</button></div><div class="shop">${tiles}</div>${note?`<p>${note}</p>`:''}<button class="go alt" id="back">Retour</button>`;
+  return `<div class="tile${on?' sel':''}">${prev(s)}<b>${s.name}</b>${btn}</div>`}).join('');
+ const tab=(k,l)=>`<button class="tab${shopTab==k?' on':''}" data-t="${k}">${l}</button>`;
+ $('card').innerHTML=`<h2>Boutique de Mi-Mi</h2><p class="wallet">💴 <b>${wallet}¥</b></p><div class="tabs">${tab('skin','👘 Tenues')}${tab('floor','🏮 Décors')}${tab('menu','🍽️ Menus')}</div><div class="shop">${tiles}</div>${note?`<p>${note}</p>`:''}<button class="go alt" id="back">Retour</button>`;
  $('ov').hidden=false;
  $('card').querySelectorAll('.tab').forEach(b=>b.onclick=()=>{shopTab=b.dataset.t;shop()});
  $('card').querySelectorAll('.buy[data-a]').forEach(b=>b.onclick=()=>{const s=L.find(x=>x.id==b.dataset.id),buy=b.dataset.a=='buy';
   if(buy){if(wallet<s.price)return;wallet-=s.price;own.push(s.id);beep(1200,.25)}
-  if(sk)setSkin(s.id);else setFloor(s.id);shop(buy?`${s.name} est à toi !! 🎉`:'')});
+  apply(s.id);shop(buy?`${s.name} est à toi !! 🎉`:'')});
  $('back').onclick=menu}
 function end(win){state='end';beep(win?1400:200,.5);wallet+=money;saveW();
  let extra='';
