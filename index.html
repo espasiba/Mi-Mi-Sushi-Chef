@@ -94,6 +94,12 @@ button:focus-visible{outline:3px solid var(--nori);outline-offset:2px}
 .tile b{font:400 12px var(--display)}
 .buy{font:600 13px var(--body);border:2.5px solid var(--ink);border-radius:99px;background:#ffd34d;padding:3px 12px;color:var(--ink);box-shadow:0 2px 0 var(--ink)}
 .buy:disabled{background:#e4dcd6;color:#8b7a80;box-shadow:none}.buy.on{background:var(--mint);color:var(--ink)}
+.wv{animation:wave 3.6s linear infinite}.wv2{animation-duration:5.4s;animation-direction:reverse}
+@keyframes wave{to{transform:translateX(-60px)}}
+.tw{animation:tw 2.4s ease-in-out infinite}@keyframes tw{50%{opacity:.1}}
+.fw{transform-box:fill-box;transform-origin:50% 100%;animation:sway 2.8s ease-in-out infinite alternate}
+@keyframes sway{from{transform:rotate(-8deg)}to{transform:rotate(8deg)}}
+@media (prefers-reduced-motion:reduce){.wv,.tw,.fw{animation:none}}
 .tabs{display:flex;gap:6px;justify-content:center;margin:6px 0}
 .tab{font:400 13px var(--display);border:2.5px solid var(--ink);border-radius:99px;background:#fff;padding:4px 12px;color:var(--ink)}
 .tab.on{background:var(--pink);color:#fff}
@@ -140,7 +146,7 @@ let ownedF=['classic'],floorSkin='classic';
 try{ownedF=JSON.parse(localStorage.getItem('mimi-ownedf')||'["classic"]');floorSkin=localStorage.getItem('mimi-floor')||'classic'}catch(e){}
 if(!Array.isArray(ownedF)||!ownedF.includes('classic'))ownedF=['classic'];
 if(!ownedF.includes(floorSkin))floorSkin='classic';
-const FLOORS=[{id:'classic',name:'Sol classique',price:0},{id:'stars',name:'Sol étoilé',price:1000},{id:'hearts',name:'Sol cœurs',price:1000},{id:'clouds',name:'Nuages rouges',price:1000}];
+const FLOORS=[{id:'classic',name:'Sol classique',price:0},{id:'stars',name:'Sol étoilé',price:1000},{id:'hearts',name:'Sol cœurs',price:1000},{id:'clouds',name:'Nuages rouges',price:1000},{id:'beach',name:'Décor Plage',price:1000},{id:'garden',name:'Décor Jardin',price:1500},{id:'foot',name:'Décor Football',price:1000}];
 const STAR=(cx,cy,R)=>{let d='';for(let k=0;k<10;k++){const a=-Math.PI/2+k*Math.PI/5,r=k%2?R*.45:R;d+=(k?'L':'M')+(cx+r*Math.cos(a)).toFixed(1)+' '+(cy+r*Math.sin(a)).toFixed(1)}return d+'z'};
 const HEART=(x,y,s)=>`M${x} ${y+s*.9}C${x-s*1.6} ${y-s*.2} ${x-s*.7} ${y-s*1.2} ${x} ${y-s*.4}C${x+s*.7} ${y-s*1.2} ${x+s*1.6} ${y-s*.2} ${x} ${y+s*.9}z`;
 const CLOUD=(x,y)=>`<g fill="#d92b3a"><circle cx="${x-7}" cy="${y}" r="6"/><circle cx="${x}" cy="${y-4}" r="7.5"/><circle cx="${x+8}" cy="${y}" r="6"/><rect x="${x-13}" y="${y-1}" width="27" height="7" rx="3.5"/></g>`;
@@ -150,13 +156,46 @@ function floorPat(id,pid){
  if(id=='clouds')return `<pattern id="${pid}" width="64" height="44" patternUnits="userSpaceOnUse"><rect width="64" height="44" fill="#141214"/>${CLOUD(18,14)}${CLOUD(50,35)}</pattern>`;
  return '';
 }
-const floorDefs=()=>floorSkin=='classic'?'':floorPat(floorSkin,'fl');
+const floorDefs=()=>'';
 const floorFill=()=>floorSkin=='classic'?'#b5605a':'url(#fl)';
-function floorPrev(id){return `<svg viewBox="0 0 100 88"><defs>${floorPat(id,'pv'+id)}</defs><rect x="2" y="2" width="96" height="84" rx="14" fill="${id=='classic'?'#b5605a':`url(#pv${id})`}" stroke="#4b2e3b" stroke-width="3"/></svg>`}
+
+function rng(seed){return()=>{seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function floorMarkup(id,x,y,w,h,p,rx){
+ const rr=`x="${x}" y="${y}" width="${w}" height="${h}" rx="${rx}"`;
+ if(id=='classic')return `<rect ${rr} fill="#b5605a"/>`;
+ if(id=='stars'||id=='hearts'||id=='clouds')return `<defs>${floorPat(id,p+'p')}</defs><rect ${rr} fill="url(#${p}p)"/>`;
+ const clip=`<clipPath id="${p}c"><rect ${rr}/></clipPath>`,R=rng(id.length*977+Math.round(w));let g='';
+ if(id=='beach'){const wh=h*.36,n=Math.ceil((w+120)/60)+1;
+  const wave=(yy,amp)=>`M${x-60} ${yy}`+`q15 ${-amp} 30 0t30 0`.repeat(n);
+  for(let k=0;k<60;k++)g+=`<circle cx="${(x+R()*w).toFixed(1)}" cy="${(y+wh+R()*(h-wh)).toFixed(1)}" r="${(.8+R()*1.1).toFixed(1)}" fill="#e6c36a"/>`;
+  for(let k=0;k<5;k++)g+=`<circle cx="${(x+R()*w).toFixed(1)}" cy="${(y+wh+14+R()*(h-wh-18)).toFixed(1)}" r="2.6" fill="${k%2?'#ffb3c7':'#fff3e0'}" stroke="#d9a48a" stroke-width="1"/>`;
+  g=`<rect ${rr} fill="#f7dd90"/><rect x="${x}" y="${y+wh}" width="${w}" height="14" fill="#e9c874" opacity=".65"/>${g}
+  <linearGradient id="${p}g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8fe3ee"/><stop offset="1" stop-color="#66cfe6"/></linearGradient>
+  <g class="wv wv2"><path d="${wave(y+wh+8,7)}V${y-10}H${x-60}z" fill="#bff0f6"/></g>
+  <g class="wv"><path d="${wave(y+wh-2,9)}V${y-10}H${x-60}z" fill="url(#${p}g)"/><path d="${wave(y+wh-2,9)}" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/></g>`;
+  for(let k=0;k<8;k++)g+=`<path class="tw" style="animation-delay:${(R()*2.4).toFixed(1)}s" d="M${(x+R()*(w-20)).toFixed(1)} ${(y+6+R()*(wh-20)).toFixed(1)}h10" stroke="#fff" stroke-width="2" stroke-linecap="round"/>`}
+ if(id=='garden'){const cols=['#ff8fb3','#ffd34d','#ffffff','#c9a7f0','#ff9f6b'];
+  g=`<rect ${rr} fill="#78c767"/>`;
+  for(let k=0;k<55;k++){const a=x+R()*w,b=y+R()*h;g+=`<path d="M${a.toFixed(1)} ${b.toFixed(1)}l-2-5M${a.toFixed(1)} ${b.toFixed(1)}l2-5M${a.toFixed(1)} ${b.toFixed(1)}v-6" stroke="#58ad4b" stroke-width="1.6" stroke-linecap="round"/>`}
+  const gx=Math.max(24,w/10),gy=Math.max(24,h/5);
+  for(let cx=x+gx/2;cx<x+w;cx+=gx)for(let cy=y+gy/2;cy<y+h;cy+=gy){const fx=cx+(R()-.5)*gx*.6,fy=cy+(R()-.5)*gy*.6,c=cols[R()*5|0],mid=c=='#ffd34d'?'#fff':'#ffd34d';
+   let pt='';for(let k=0;k<5;k++){const a=k*Math.PI*2/5-Math.PI/2;pt+=`<circle cx="${(Math.cos(a)*3.4).toFixed(1)}" cy="${(Math.sin(a)*3.4-4).toFixed(1)}" r="2.7" fill="${c}"/>`}
+   g+=`<g transform="translate(${fx.toFixed(1)} ${fy.toFixed(1)})"><g class="fw" style="animation-delay:${(R()*2.8).toFixed(1)}s"><path d="M0 4V-4" stroke="#3f9a3c" stroke-width="1.8"/>${pt}<circle cx="0" cy="-4" r="1.9" fill="${mid}"/></g></g>`}}
+ if(id=='foot'){const n=10,sw=w/n,m=Math.min(10,h*.06);g=`<rect ${rr} fill="#86d672"/>`;
+  for(let k=1;k<n;k+=2)g+=`<rect x="${(x+k*sw).toFixed(1)}" y="${y}" width="${sw.toFixed(1)}" height="${h}" fill="#62bb54"/>`;
+  const L=`fill="none" stroke="#fff" stroke-width="2.6" stroke-linejoin="round" opacity=".92"`,bh=h*.52,bw=w*.15,sh=h*.24,sw2=w*.06;
+  g+=`<g ${L}><rect x="${x+m}" y="${y+m}" width="${w-2*m}" height="${h-2*m}"/><path d="M${x+w/2} ${y+m}V${y+h-m}"/><circle cx="${x+w/2}" cy="${y+h/2}" r="${h*.2}"/><rect x="${x+m}" y="${y+h/2-bh/2}" width="${bw}" height="${bh}"/><rect x="${x+w-m-bw}" y="${y+h/2-bh/2}" width="${bw}" height="${bh}"/><rect x="${x+m}" y="${y+h/2-sh/2}" width="${sw2}" height="${sh}"/><rect x="${x+w-m-sw2}" y="${y+h/2-sh/2}" width="${sw2}" height="${sh}"/></g><circle cx="${x+w/2}" cy="${y+h/2}" r="2.6" fill="#fff"/>`}
+ return `${clip}<g clip-path="url(#${p}c)">${g}</g>`}
+function floorPrev(id){return `<svg viewBox="0 0 100 88">${floorMarkup(id,2,2,96,84,'pv'+id,14)}<rect x="2" y="2" width="96" height="84" rx="14" fill="none" stroke="#4b2e3b" stroke-width="3"/></svg>`}
 function setFloor(id){floorSkin=id;saveW();layout()}
-const SKINS=[{id:'classic',name:'Mi-Mi Classique',price:0},{id:'ninja',name:'Mi-Mi Ninja',price:500},{id:'knight',name:'Mi-Mi Chevalier',price:500},{id:'princess',name:'Mi-Mi Princesse',price:1000},{id:'astro',name:'Mi-Mi Astronaute',price:1500},{id:'oni',name:'Mi-Mi Oni',price:2000},{id:'ogre',name:'Mi-Mi Ogre Vert',price:3000}];
+const SKINS=[{id:'classic',name:'Mi-Mi Classique',price:0},{id:'ninja',name:'Mi-Mi Ninja',price:500},{id:'knight',name:'Mi-Mi Chevalier',price:500},{id:'beach',name:'Mi-Mi Plage',price:1000},{id:'princess',name:'Mi-Mi Princesse',price:1000},{id:'astro',name:'Mi-Mi Astronaute',price:1500},{id:'oni',name:'Mi-Mi Oni',price:2000},{id:'foot',name:'Mi-Mi Footballeuse',price:2000},{id:'ogre',name:'Mi-Mi Ogre Vert',price:3000}];
 const BAND='<path d="M33 48Q80 25 127 48l-3 15Q80 41 36 63z" fill="#fff"/>';
 const TH={
+ beach:{sh:'#ffe0cc',co:'#ffe0cc',tx:'#ff8fb8',skin:'#ffe0cc',gear:'',
+  back:'<path d="M112 46Q134 40 135 14" fill="none" stroke="#4b2e3b" stroke-width="11"/><path d="M112 46Q134 40 135 14" fill="none" stroke="#ff9f43" stroke-width="5.5"/><rect x="129" y="5" width="12" height="9" rx="3" fill="#ffd34d" stroke="#4b2e3b" stroke-width="2.5"/>',
+  front:'<path d="M58 183V148Q58 135 67 132L72 150H88L93 132Q102 135 102 148V183z" fill="#ff8fb8" stroke="#4b2e3b" stroke-width="3" stroke-linejoin="round"/><path d="M62 150Q80 160 98 150" fill="none" stroke="#ffd1e3" stroke-width="3" stroke-linecap="round"/><text x="80" y="173" text-anchor="middle" font-size="19" font-weight="700" fill="#fff" font-family="Hiragino Maru Gothic ProN,Hiragino Sans,Noto Sans JP,Noto Sans CJK JP,sans-serif">ミミ</text><path d="M26 54Q80 24 134 54" fill="none" stroke="#4b2e3b" stroke-width="10" stroke-linecap="round"/><path d="M26 54Q80 24 134 54" fill="none" stroke="#1fa8c9" stroke-width="5" stroke-linecap="round"/><rect x="46" y="33" width="68" height="28" rx="13" fill="#5fd0e8" stroke="#4b2e3b" stroke-width="3"/><rect x="52" y="38" width="56" height="18" rx="9" fill="#d9f6ff" stroke="#4b2e3b" stroke-width="2"/><path d="M60 44Q66 41 74 42" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/>'},
+ foot:{sh:'#1c2d6e',co:'#fff',tx:'#fff',skin:'#ffe0cc',gear:BAND,gear2:'<circle cx="80" cy="45" r="7" fill="#ff5b6e"/>',
+  front:'<rect x="53" y="146" width="20" height="13" rx="1.5" fill="#fff" stroke="#4b2e3b" stroke-width="2"/><circle cx="63" cy="152.5" r="4" fill="#d6003a"/><path d="M49 150l-4 8M111 150l4 8" stroke="#fff" stroke-width="3" stroke-linecap="round"/>'},
  knight:{sh:'#b8c2d0',co:'#8d99ad',tx:'#3a4170',skin:'#ffe0cc',gear:'',
   front:'<path d="M28 88C20 6 140 6 132 88Q80 54 28 88z" fill="#aab6c6" stroke="#4b2e3b" stroke-width="3" stroke-linejoin="round"/><path d="M34 84Q80 54 126 84" fill="none" stroke="#e3e9f1" stroke-width="5" stroke-linecap="round"/><path d="M52 40Q80 22 108 40" fill="none" stroke="#e3e9f1" stroke-width="4" stroke-linecap="round" opacity=".8"/><rect x="76.5" y="52" width="7" height="26" rx="3" fill="#8d99ad" stroke="#4b2e3b" stroke-width="2.5"/><path d="M68 22Q78 -2 98 8Q92 12 92 24z" fill="#e63946" stroke="#4b2e3b" stroke-width="3" stroke-linejoin="round"/><ellipse cx="46" cy="140" rx="16" ry="10" fill="#8d99ad" stroke="#4b2e3b" stroke-width="3"/><ellipse cx="114" cy="140" rx="16" ry="10" fill="#8d99ad" stroke="#4b2e3b" stroke-width="3"/>'},
  ogre:{sh:'#6a4c93',co:'#c7a35b',tx:'#ffd34d',skin:'#8fd36a',
@@ -245,7 +284,7 @@ function layout(){
  catSlot=[2*a+bb*2+3.5*q,a+.5*q,a+q+bb+.5*q,2*a+2*q+bb+.5*q].map(d=>Math.round(d/P*N)%N);
  const r=`x="${SW/2}" y="${SW/2}" width="${w}" height="${h}" rx="${R}" fill="none"`;
  $('track').innerHTML=`<defs><filter id="bl" x="-5%" y="-5%" width="110%" height="110%"><feGaussianBlur stdDeviation="4"/></filter>${floorDefs()}</defs>
- <rect x="${SW/2}" y="${SW/2}" width="${w}" height="${h}" rx="${R}" fill="${floorFill()}"/><rect x="${SW+2}" y="${SW+2}" width="${W-2*SW-4}" height="${H-2*SW-4}" rx="26" fill="none" stroke="#3a0d1a66" stroke-width="16" filter="url(#bl)"/>
+ ${floorMarkup(floorSkin,SW/2,SW/2,w,h,'fl',R)}<rect x="${SW+2}" y="${SW+2}" width="${W-2*SW-4}" height="${H-2*SW-4}" rx="26" fill="none" stroke="#3a0d1a66" stroke-width="16" filter="url(#bl)"/>
  <rect ${r} transform="translate(0,12)" stroke="#5a2f0d" stroke-opacity=".3" stroke-width="${SW+10}" filter="url(#bl)"/><rect ${r} transform="translate(0,8)" stroke="${K}" stroke-width="${SW+8}"/><rect ${r} stroke="${K}" stroke-width="${SW+8}"/>
  <rect ${r} stroke="#f2ead8" stroke-width="${SW+3}"/><rect ${r} transform="translate(0,2)" stroke="#d9cfb8" stroke-width="2" opacity=".0"/>
  <rect ${r} stroke="#3b5a52" stroke-width="${SW-7}"/><rect id="dash" ${r} stroke="#ffffff20" stroke-width="${SW-7}" stroke-dasharray="3 ${P/N-3}"/>`;
