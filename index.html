@@ -104,6 +104,12 @@ button:focus-visible{outline:3px solid var(--nori);outline-offset:2px}
 .tabs{display:flex;gap:6px;justify-content:center;margin:6px 0}
 .tab{font:400 12px var(--display);border:2.5px solid var(--ink);border-radius:99px;background:#fff;padding:4px 9px;color:var(--ink)}
 .tab.on{background:var(--pink);color:#fff}
+.bub.shock{background:#fff3b0;animation:shock .25s linear infinite}
+@keyframes shock{25%{transform:translateX(-3px) rotate(-3deg)}75%{transform:translateX(3px) rotate(3deg)}}
+#toast{position:absolute;left:50%;top:50%;z-index:7;opacity:0;pointer-events:none;width:max-content;max-width:86%;text-align:center;background:#fff3b0;border:3px solid var(--ink);border-radius:18px;padding:6px 12px;font:400 13px var(--display);color:var(--ink);box-shadow:0 3px 0 var(--ink);transform:translate(-50%,-50%)}
+#toast.on{animation:tst 2.3s ease-out forwards}
+@keyframes tst{0%{opacity:0;transform:translate(-50%,-30%) scale(.8)}12%{opacity:1;transform:translate(-50%,-50%) scale(1)}85%{opacity:1}100%{opacity:0}}
+@media (prefers-reduced-motion:reduce){.bub.shock{animation:none}}
 .go.alt+.go.alt{margin-left:8px}
 .go{margin-top:10px;font:400 16px var(--display);background:var(--pink);color:#fff;border:3px solid var(--ink);border-radius:99px;padding:10px 26px;box-shadow:0 4px 0 var(--ink)}
 @media (prefers-reduced-motion:reduce){#chef,.col.step i,.cat.yum svg{animation:none}}
@@ -196,12 +202,13 @@ if(!ownedM.includes(menuSkin))menuSkin='jp';
 const MENUS={
  jp:[['🍙',3],['🍣',6],['🍡',5],['🍜',10],['🍛',10],['🍚',5],['🥟',3],['🍱',16],['🍤',4],['🍘',7]],
  pat:[['🍰',16],['🧁',7],['🍦',4],['🍭',3],['🍪',3],['🍨',10],['🥐',6],['🍮',5],['🥮',10],['🍩',5]],
+ mys:[['🍝',16],['🍕',10],['🎂',10],['🐶',7],['🧁',6],['🍓',5],['🍫',5],['☕️',4],['🍟',3],['🫔',3]],
  bar:[['☕️',4],['🧋',5],['🍶',10],['🍵',5],['🍺',6],['🍸',10],['🍷',16],['🧉',3],['🍹',7],['🥛',3]]};
-const MENULIST=[{id:'jp',name:'Menu japonais',price:0},{id:'pat',name:'Mi-Mi Pâtisserie',price:5000},{id:'bar',name:'Mi-Mi café Bar',price:5000}];
+const MENULIST=[{id:'jp',name:'Menu japonais',price:0},{id:'pat',name:'Mi-Mi Pâtisserie',price:5000},{id:'bar',name:'Mi-Mi café Bar',price:5000},{id:'mys',name:'Menu Mystère',price:5000}];
 function applyMenu(id){D=MENUS[id].map(x=>x[0]);PRICE=Object.fromEntries(MENUS[id])}
 applyMenu(menuSkin);
-function setMenu(id){menuSkin=id;applyMenu(id);saveW()}
-function menuPrev(id){return `<div class="emo">${MENUS[id].map(x=>`<span>${x[0]}</span>`).join('')}</div>`}
+function setMenu(id){menuSkin=id;applyMenu(id);saveW();refreshChef()}
+function menuPrev(id){if(id=='mys')return '<svg viewBox="0 0 120 100" style="height:74px;margin:7px 0"><path d="M16 56L12 6L52 28zM104 56l4-50-40 22z" fill="#14101a"/><ellipse cx="60" cy="60" rx="50" ry="39" fill="#14101a"/><text x="60" y="82" text-anchor="middle" font-size="62" font-weight="700" fill="#fff" font-family="Fredoka,system-ui,sans-serif">?</text></svg>';return `<div class="emo">${MENUS[id].map(x=>`<span>${x[0]}</span>`).join('')}</div>`}
 const SKINS=[{id:'classic',name:'Mi-Mi Classique',price:0},{id:'ninja',name:'Mi-Mi Ninja',price:500},{id:'knight',name:'Mi-Mi Chevalier',price:500},{id:'noel',name:'Mi-Mi Noël',price:500},{id:'beach',name:'Mi-Mi Plage',price:1000},{id:'princess',name:'Mi-Mi Princesse',price:1000},{id:'astro',name:'Mi-Mi Astronaute',price:1500},{id:'oni',name:'Mi-Mi Oni',price:2000},{id:'foot',name:'Mi-Mi Footballeuse',price:2000},{id:'ogre',name:'Mi-Mi Ogre Vert',price:3000}];
 const BAND='<path d="M33 48Q80 25 127 48l-3 15Q80 41 36 63z" fill="#fff"/>';
 const TH={
@@ -253,7 +260,7 @@ ${T.gear2||''}
 ${T.front||''}
 </svg>`}
 let chefSVG=mkChef(chefSkin);
-function setSkin(id){chefSkin=id;chefSVG=mkChef(id);const c=$('chef');if(c)c.outerHTML=chefSVG;saveW()}
+function setSkin(id){chefSkin=id;saveW();refreshChef()}
 
 const SK=[
  {b:'#7fb7e6',f:'#9ba0a8',s:'#26262b',eye:'#3fbf5f',m:'#e9e9ec'},
@@ -280,9 +287,15 @@ function catSVG(c,happy){
  <path d="M54 72h12l-6 7z" fill="#ff6f8e"/>
  <path d="M60 79q-1 13-15 5M60 79q1 13 15 5" fill="none" stroke="${c.ear=='#6d4c41'||c.f=='#393540'?'#ffb3c2':K}" stroke-width="3" stroke-linecap="round"/>
  ${c.sumo?'</g>':''}</svg>`}
-$('chefbox').outerHTML=chefSVG;
+const MYSK=['classic','ninja','knight','noel','beach','princess','astro','oni','foot','ogre'];
+function mkCats(){const toque='<g stroke="#4b2e3b" stroke-width="3"><circle cx="45" cy="18" r="10" fill="#fff"/><circle cx="75" cy="18" r="10" fill="#fff"/><circle cx="60" cy="13" r="11" fill="#fff"/><rect x="42" y="21" width="36" height="12" rx="4" fill="#fff"/></g>';
+ const one=(c,x,txt,fs)=>catSVG(c,false).replace('<svg ',`<svg x="${x}" y="3" width="78" height="110.5" `).replace('viewBox="0 0 120 140"','viewBox="0 0 120 170"').replace('M20 140Q20 106 60 106Q100 106 100 140z','M20 172V140Q20 106 60 106Q100 106 100 140V172z').replace(/<\/svg>\s*$/,toque+`<text x="60" y="152" text-anchor="middle" font-size="${fs}" font-weight="700" fill="#fff" stroke="#4b2e3b" stroke-width="3.5" paint-order="stroke" stroke-linejoin="round" font-family="Hiragino Maru Gothic ProN,Hiragino Sans,Noto Sans JP,Noto Sans CJK JP,sans-serif">${txt}</text></svg>`);
+ return `<svg id="chef" viewBox="0 0 140 114" aria-label="Les chefs chats">${one(SK[0],2,'ニニ',21)}${one(SK[1],60,'ジジュカ',16)}</svg>`}
+function refreshChef(){chefSVG=menuSkin=='mys'?mkCats():mkChef(chefSkin);const c=$('chef');if(c)c.outerHTML=chefSVG}
+chefSVG=menuSkin=='mys'?mkCats():mkChef(chefSkin);$('chefbox').outerHTML=chefSVG;
 
-function nextDish(nb){let run=0;while(run<nb.length&&nb[run]==nb[0])run++;if(nb.length&&run<4&&Math.random()<.5)return nb[0];return rnd(D.filter(d=>d!=nb[0]))}
+let twist=false,spd=1;
+function nextDish(nb){let run=0;while(run<nb.length&&nb[run]==nb[0])run++;if(nb.length&&run<4&&Math.random()<.5)return nb[0];const o=D.filter(d=>d!=nb[0]);return o.length?rnd(o):D[0]}
 let belt,lists,cats,score,offset,step,idle,state='menu',fast=false,muted=false,ac;
 let W,H,R,SW=30,P,slotEls=[],catSlot=[];
 function beep(f,d=.1){if(muted)return;try{ac=ac||new (window.AudioContext||webkitAudioContext)();ac.resume();
@@ -309,26 +322,36 @@ function layout(){
 function sizeLists(){const c=document.querySelector('.col');if(c)document.documentElement.style.setProperty('--fs',Math.min(28,Math.max(10,(c.clientHeight-58)/9*.88))+'px')}
 addEventListener('resize',layout);
 function newCat(i){const used=cats.filter((c,j)=>c&&j!=i).map(c=>c.skin),prev=cats[i]&&cats[i].skin;
- let pool=SK.filter(s=>!used.includes(s)&&s!==prev);
+ let pool=menuSkin=='mys'?MYSK.filter(x=>!cats.some((c,j)=>c&&j!=i&&c.skin.mimi==x)&&x!=(prev&&prev.mimi)):SK.filter(s=>!used.includes(s)&&s!==prev);
  const taken=cats.filter((c,j)=>c&&j!=i).map(c=>c.d);
  let d=rnd(D);if(taken.includes(d))d=rnd(D);
- const sumo=endless&&score>=8&&!used.includes(SUMO)&&Math.random()<.25;
- cats[i]=sumo?{skin:SUMO,d,n:8+(Math.random()*5|0),ready:true,t:0}:{skin:rnd(pool),d,n:6+(Math.random()*3|0),ready:true,t:0};drawCat(i);$('c'+i).classList.remove('gone')}
-function drawCat(i){const c=cats[i];$('c'+i).classList.toggle('sumo',!!c.skin.sumo);$('c'+i).innerHTML=catSVG(c.skin,!c.n)+`<span class="bub">${c.n?`<b>${c.d}</b> ×${c.n}`:'Miam ! 💕'}</span>`}
+ const sumo=endless&&score>=8&&menuSkin!='mys'&&!used.includes(SUMO)&&Math.random()<.25;
+ cats[i]=sumo?{skin:SUMO,d,n:8+(Math.random()*5|0),ready:true,t:0}:{skin:menuSkin=='mys'?{mimi:rnd(pool)}:rnd(pool),d,n:6+(Math.random()*3|0),ready:true,t:0};drawCat(i);$('c'+i).classList.remove('gone')}
+function toast(t){let e=$('toast');if(!e){$('stage').insertAdjacentHTML('beforeend','<div id="toast"></div>');e=$('toast')}e.textContent=t;e.classList.remove('on');void e.offsetWidth;e.classList.add('on')}
+function startTwist(){twist=true;state='twist';const g=game;D=['🍝'];beep(300,.4);
+ cats.forEach((c,i)=>{if(c&&c.ready&&c.n){c.alert=true;drawCat(i)}});
+ toast('Les Mi-Mi ont changé d’avis !!');
+ setTimeout(()=>{if(g!=game)return;
+  lists=Array.from({length:6},()=>Array(10).fill('🍝'));lists.forEach((_,i)=>renderList(i));
+  belt=belt.map(()=>null);idle=0;spd=2;
+  cats.forEach((c,i)=>{if(c&&c.ready&&c.n){c.alert=false;c.d='🍝';drawCat(i)}});
+  toast('Tout le monde veut de la 🍝 !! Le tapis accélère x2 🚅');beep(700,.3);hud();
+  setTimeout(()=>{if(g==game&&state=='twist')state='play'},1500)},2300)}
+function drawCat(i){const c=cats[i];$('c'+i).classList.toggle('sumo',!!c.skin.sumo);$('c'+i).innerHTML=(c.skin.mimi?mkChef(c.skin.mimi,false):catSVG(c.skin,!c.n))+`<span class="bub${c.alert?' shock':''}">${c.alert?'<b>❗️</b>':c.n?`<b>${c.d}</b> ×${c.n}`:'Miam ! 💕'}</span>`}
 function renderList(i){const el=$('lists').children[i];el.innerHTML=lists[i].map(e=>`<i>${e}</i>`).join('');
  el.setAttribute('aria-label','Envoyer '+lists[i][9])}
 function hints(){const w=cats.filter(c=>c.ready&&c.n).map(c=>c.d),full=belt.filter(Boolean).length>=N;
  [...$('lists').children].forEach((el,i)=>{el.classList.toggle('want',w.includes(lists[i][9]));el.disabled=full})}
-function hud(){const n=belt.filter(Boolean).length;$('score').textContent=endless?`🐱 ${score}`:`🐱 ${score}/${GOAL}`;
+function hud(){const n=belt.filter(Boolean).length;const ic=menuSkin=='mys'?'👧':'🐱';$('score').textContent=endless?`${ic} ${score}`:`${ic} ${score}/${GOAL}`;
  $('count').textContent=`🍽️ ${n}/${N}`;$('count').classList.toggle('hot',n>=40);hints();cashUI()}
 let game=0;
-function reset(){game++;belt=Array(N).fill(null);slotEls.forEach(e=>e.remove());
+function reset(){game++;applyMenu(menuSkin);twist=false;spd=1;belt=Array(N).fill(null);slotEls.forEach(e=>e.remove());
  slotEls=belt.map(()=>{const e=document.createElement('div');e.className='dish';e.hidden=true;$('dishes').appendChild(e);return e});
  lists=Array.from({length:6},()=>(()=>{const a=[];for(let k=0;k<10;k++)a.unshift(nextDish(a));return a})());
  score=offset=step=idle=money=0;shownLayers=-1;shownMoney=0;cats=[];
  cats[0]={skin:SK[0],d:rnd(D),n:6+(Math.random()*3|0),ready:true};
  cats[1]={skin:SK[1],d:rnd(D),n:6+(Math.random()*3|0),ready:true};
- drawCat(0);drawCat(1);newCat(2);newCat(3);
+ drawCat(0);drawCat(1);newCat(2);newCat(3);if(menuSkin=='mys')for(let i=0;i<4;i++)newCat(i);
  for(let i=0;i<4;i++)$('c'+i).classList.remove('gone');
  lists.forEach((_,i)=>renderList(i));hud()}
 function send(i,btn){if(state!='play')return;
@@ -350,15 +373,16 @@ function tick(){step++;let ate=false;
  cats.forEach((c,i)=>{if(!c.ready||!c.n)return;const j=((catSlot[i]-step)%N+N)%N,x=belt[j];
   if(x&&!x.fly&&x.e==c.d){belt[j]=null;c.n--;ate=true;money+=PRICE[c.d];gain(i,'+'+PRICE[c.d]+'¥');drawCat(i);const el=$('c'+i);el.classList.remove('yum');void el.offsetWidth;el.classList.add('yum');beep(880,.12);
    if(!c.n){c.ready=false;score++;beep(1200,.3);const g=game;const tp=tipFor(c.t||0);if(tp){money+=tp;gain(i,'Pourboire +'+tp+'¥ 💚',1)}
-    if(score>=GOAL){end(true)}else{
+    if(score>=GOAL||(endless&&menuSkin=='mys'&&score>=100)){end(true)}else{
      setTimeout(()=>{if(g==game)el.classList.add('gone')},900);
-     setTimeout(()=>{if(g==game){newCat(i);idle=0;hud()}},1450)}}}});
+     setTimeout(()=>{if(g==game){newCat(i);idle=0;hud()}},1450);
+     if(endless&&menuSkin=='mys'&&score==22&&!twist)startTwist()}}}});
  const full=belt.filter(Boolean).length>=N;
  if(!full||ate||cats.some(c=>!c.ready))idle=0;else if(++idle>N+2)end(false);
  hud()}
 let prevT=0;
 function loop(t){const dt=Math.min(.05,(t-prevT)/1000);prevT=t;
- if(state=='play'){cats.forEach(c=>{if(c&&c.ready&&c.n)c.t=(c.t||0)+dt});offset+=dt*(fast?10.4:5.12);while(Math.floor(offset)>step&&state=='play')tick()}
+ if(state=='play'){cats.forEach(c=>{if(c&&c.ready&&c.n)c.t=(c.t||0)+dt});offset+=dt*spd*(fast?10.4:5.12);while(Math.floor(offset)>step&&state=='play')tick()}
  if(belt)belt.forEach((x,j)=>{const e=slotEls[j];if(!x||x.fly){e.hidden=true;return}
   e.hidden=false;if(e.textContent!=x.e)e.textContent=x.e;const p=pt((j+offset)/N*P);e.style.transform=`translate(${p[0]-11}px,${p[1]-11}px)`});
  const d=$('dash');if(d)d.style.strokeDashoffset=-offset*P/N;
@@ -388,8 +412,8 @@ function shop(note){state='menu';
 function end(win){state='end';beep(win?1400:200,.5);wallet+=money;saveW();
  let extra='';
  if(endless){let rec=score>best&&score>0;if(rec){best=score;try{localStorage.setItem('mimi-best',best)}catch(e){}}
-  extra=`<p class="big">🐱 ${score} ${score>1?'chats servis':'chat servi'}</p><p>${rec?'Nouveau record !! 🎉':'Record : '+best}</p>`}
- show(win?`<div class="trio">${catSVG(SK[0],true)}${chefSVG.replace('id="chef"','')}${catSVG(SK[1],true)}<i>💕</i><i>💖</i><i>💗</i><i>💕</i><i>💓</i></div><h2>Sushi Master !</h2><p>8 chats repartent le ventre plein. 🍣💕</p><p>💴 <b>+${money}¥</b> · total ${wallet}¥</p>`
+  extra=`<p class="big">${menuSkin=='mys'?'👧':'🐱'} ${score} ${menuSkin=='mys'?(score>1?'Mi-Mi servies':'Mi-Mi servie'):(score>1?'chats servis':'chat servi')}</p><p>${rec?'Nouveau record !! 🎉':'Record : '+best}</p>`}
+ show(win?`<div class="trio">${catSVG(SK[0],true)}${mkChef(chefSkin,false)}${catSVG(SK[1],true)}<i>💕</i><i>💖</i><i>💗</i><i>💕</i><i>💓</i></div>${endless&&menuSkin=='mys'&&score>=100?'<h2>Bravo !!</h2><p>Bravo Mi-Mi est bien nourrie de GROBOGNAISE 🥰</p>'+extra:menuSkin=='mys'?'<h2>Chef Mystère !</h2><p>8 Mi-Mi repartent le ventre plein. 🍝💕</p>':'<h2>Sushi Master !</h2><p>8 chats repartent le ventre plein. 🍣💕</p>'}<p>💴 <b>+${money}¥</b> · total ${wallet}¥</p>`
   :`${catSVG(SK[0],false)}<h2>Tapis bloqué…</h2>`+(endless?'':`<p>Un tour complet sans qu'aucun chat ne puisse manger. Tu en avais servi ${score} sur ${GOAL}.</p>`)+extra+`<p>💴 <b>+${money}¥</b> · total ${wallet}¥</p>`,
   win?'Rejouer':'Réessayer',start,menu,shop)}
 function start(){reset();state='play'}
