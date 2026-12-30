@@ -114,6 +114,35 @@ button:focus-visible{outline:3px solid var(--nori);outline-offset:2px}
 .go.alt+.go.alt{margin-left:8px}
 .go{margin-top:10px;font:400 16px var(--display);background:var(--pink);color:#fff;border:3px solid var(--ink);border-radius:99px;padding:10px 26px;box-shadow:0 4px 0 var(--ink)}
 @media (prefers-reduced-motion:reduce){#chef,.col.step i,.cat.yum svg{animation:none}}
+
+.tabs{gap:4px}.tab{padding:4px 7px}
+#gift{position:absolute;left:60px;bottom:52px;z-index:5;width:44px;height:44px;border-radius:50%;border:2.5px solid var(--ink);background:var(--paper);box-shadow:0 3px 0 var(--ink);font-size:24px;line-height:1;padding:0;display:grid;place-items:center}
+#gift[hidden],#bmenu[hidden]{display:none}
+#gift.on{background:var(--mint)}
+#gift i{position:absolute;right:-5px;top:-6px;min-width:18px;height:18px;border-radius:99px;background:var(--pink);color:#fff;border:2px solid var(--ink);font:400 11px/14px var(--display);font-style:normal;box-sizing:border-box;text-align:center}
+@keyframes gbob{50%{transform:translateY(-3px)}}
+#bmenu{position:absolute;left:30px;bottom:102px;z-index:8;display:flex;flex-direction:column;gap:6px;background:var(--paper);border:3px solid var(--ink);border-radius:16px;padding:8px;box-shadow:0 4px 0 var(--ink)}
+#bmenu button{display:flex;align-items:center;gap:6px;font:400 12px var(--display);border:2.5px solid var(--ink);border-radius:99px;background:#ffd34d;padding:5px 10px;color:var(--ink);white-space:nowrap;box-shadow:0 2px 0 var(--ink)}
+#bmenu button:disabled{background:#e4dcd6;color:#8b7a80;box-shadow:none}
+#bmenu button span{font-size:18px}
+.cat.pick{cursor:pointer;outline:3px dashed #ff4d6d;outline-offset:2px;border-radius:14px}
+.cat.pick .bub{background:#ffe0e6}
+.cat.burnt svg{filter:brightness(.3) sepia(.5);animation:shake .09s linear 6}
+@keyframes shake{25%{transform:translateX(-3px) rotate(-3deg)}75%{transform:translateX(3px) rotate(3deg)}}
+.boom{position:absolute;z-index:9;pointer-events:none;width:130px;height:130px;margin:-65px 0 0 -65px;animation:boom .85s ease-out forwards}
+.boom svg{width:100%;height:100%}
+@keyframes boom{0%{transform:scale(.15) rotate(-14deg);opacity:1}30%{transform:scale(1.15) rotate(5deg)}70%{transform:scale(1.3) rotate(-3deg);opacity:1}100%{transform:scale(1.6);opacity:0}}
+#mouse{position:absolute;z-index:3;width:50px;height:46px;margin:-30px 0 0 -25px;pointer-events:none;animation:mIn .5s ease-out}
+#mouse svg{width:100%;height:100%;overflow:visible}
+#mouse.nom svg{animation:nom .22s}
+#mouse.out{animation:mOut .6s ease-in forwards}
+#mouse i{position:absolute;right:-8px;top:-9px;min-width:18px;height:18px;border-radius:99px;background:var(--pink);color:#fff;border:2px solid var(--ink);font:400 11px/14px var(--display);font-style:normal;box-sizing:border-box;text-align:center}
+@keyframes mIn{from{transform:translateX(-110px);opacity:0}to{transform:none;opacity:1}}
+@keyframes mOut{to{transform:translateX(130px);opacity:0}}
+@keyframes nom{40%{transform:translateY(-5px) scale(1.12)}}
+.tile small{font:600 11px var(--body);color:#6a5560;text-align:center;line-height:1.2;padding:0 4px}
+.tile .bp{height:88px;display:grid;place-items:center;font-size:56px;line-height:1}
+.tile .bp svg{height:70px}
 </style>
 <div id="app">
  <header><h1>Mi-Mi Sushi Chef</h1>
@@ -126,7 +155,7 @@ button:focus-visible{outline:3px solid var(--nori);outline-offset:2px}
   <div class="cat r" id="c1" style="right:0;top:6px"></div>
   <div class="cat r" id="c2" style="right:0;bottom:0"></div>
   <div class="cat" id="c3" style="left:0;bottom:0"></div>
-  <div id="belt"><svg id="track"></svg><div id="chefbox"></div><div id="counter"></div><div id="cash"><div id="cashN">¥ 0</div><div id="pile"></div></div><div id="dishes"></div></div>
+  <div id="belt"><svg id="track"></svg><div id="chefbox"></div><div id="counter"></div><div id="cash"><div id="cashN">¥ 0</div><div id="pile"></div></div><div id="dishes"></div><button id="gift" aria-label="Bonus" hidden>🎁<i>0</i></button><div id="bmenu" hidden></div></div>
  </div>
  <div id="lists"></div>
 </div>
@@ -149,7 +178,9 @@ let wallet=0,owned=['classic'],chefSkin='classic';
 try{wallet=+localStorage.getItem('mimi-wallet')||0;owned=JSON.parse(localStorage.getItem('mimi-owned')||'["classic"]');chefSkin=localStorage.getItem('mimi-skin')||'classic'}catch(e){}
 if(!Array.isArray(owned)||!owned.includes('classic'))owned=['classic'];
 if(!owned.includes(chefSkin))chefSkin='classic';
-function saveW(){try{localStorage.setItem('mimi-ownedm',JSON.stringify(ownedM));localStorage.setItem('mimi-menu',menuSkin);localStorage.setItem('mimi-ownedf',JSON.stringify(ownedF));localStorage.setItem('mimi-floor',floorSkin);localStorage.setItem('mimi-wallet',wallet);localStorage.setItem('mimi-owned',JSON.stringify(owned));localStorage.setItem('mimi-skin',chefSkin)}catch(e){}}
+let bonus={mouse:false,bomb:false};
+try{const b=JSON.parse(localStorage.getItem('mimi-bonus')||'{}');bonus.mouse=!!b.mouse;bonus.bomb=!!b.bomb}catch(e){}
+function saveW(){try{localStorage.setItem('mimi-bonus',JSON.stringify(bonus));localStorage.setItem('mimi-ownedm',JSON.stringify(ownedM));localStorage.setItem('mimi-menu',menuSkin);localStorage.setItem('mimi-ownedf',JSON.stringify(ownedF));localStorage.setItem('mimi-floor',floorSkin);localStorage.setItem('mimi-wallet',wallet);localStorage.setItem('mimi-owned',JSON.stringify(owned));localStorage.setItem('mimi-skin',chefSkin)}catch(e){}}
 let ownedF=['classic'],floorSkin='classic';
 try{ownedF=JSON.parse(localStorage.getItem('mimi-ownedf')||'["classic"]');floorSkin=localStorage.getItem('mimi-floor')||'classic'}catch(e){}
 if(!Array.isArray(ownedF)||!ownedF.includes('classic'))ownedF=['classic'];
@@ -313,6 +344,7 @@ function layout(){
  const w=W-SW,h=H-SW;P=2*(w+h)-8*R+2*Math.PI*R;
  const a=w-2*R,bb=h-2*R,q=Math.PI*R/2;
  catSlot=[2*a+bb*2+3.5*q,a+.5*q,a+q+bb+.5*q,2*a+2*q+bb+.5*q].map(d=>Math.round(d/P*N)%N);
+ mouseSlot=Math.round(a/2/P*N)%N;mousePos=pt((mouseSlot+.5)/N*P);if(mouse){mouse.el.style.left=mousePos[0]+'px';mouse.el.style.top=mousePos[1]+'px'}
  const r=`x="${SW/2}" y="${SW/2}" width="${w}" height="${h}" rx="${R}" fill="none"`;
  $('track').innerHTML=`<defs><filter id="bl" x="-5%" y="-5%" width="110%" height="110%"><feGaussianBlur stdDeviation="4"/></filter>${floorDefs()}</defs>
  ${floorMarkup(floorSkin,SW/2,SW/2,w,h,'fl',R)}<rect x="${SW+2}" y="${SW+2}" width="${W-2*SW-4}" height="${H-2*SW-4}" rx="26" fill="none" stroke="#3a0d1a66" stroke-width="16" filter="url(#bl)"/>
@@ -327,7 +359,7 @@ function newCat(i){const used=cats.filter((c,j)=>c&&j!=i).map(c=>c.skin),prev=ca
  const taken=cats.filter((c,j)=>c&&j!=i).map(c=>c.d);
  let d=rnd(D);if(taken.includes(d))d=rnd(D);
  const sumo=endless&&score>=8&&menuSkin!='mys'&&!used.includes(SUMO)&&Math.random()<.25;
- cats[i]=sumo?{skin:SUMO,d,n:8+(Math.random()*5|0),ready:true,t:0}:{skin:menuSkin=='mys'?{mimi:rnd(pool)}:rnd(pool),d,n:6+(Math.random()*3|0),ready:true,t:0};drawCat(i);$('c'+i).classList.remove('gone')}
+ cats[i]=sumo?{skin:SUMO,d,n:8+(Math.random()*5|0),ready:true,t:0}:{skin:menuSkin=='mys'?{mimi:rnd(pool)}:rnd(pool),d,n:6+(Math.random()*3|0),ready:true,t:0};drawCat(i);$('c'+i).classList.remove('gone','burnt')}
 function toast(t){let e=$('toast');if(!e){$('stage').insertAdjacentHTML('beforeend','<div id="toast"></div>');e=$('toast')}e.textContent=t;e.classList.remove('on');void e.offsetWidth;e.classList.add('on')}
 function startTwist(){twist=true;state='twist';const g=game;D=['🍝'];beep(300,.4);
  cats.forEach((c,i)=>{if(c&&c.ready&&c.n){c.alert=true;drawCat(i)}});
@@ -346,15 +378,15 @@ function hints(){const w=cats.filter(c=>c.ready&&c.n).map(c=>c.d),full=belt.filt
 function hud(){const n=belt.filter(Boolean).length;const ic=menuSkin=='mys'?'👧':'🐱';$('score').textContent=endless?`${ic} ${score}`:`${ic} ${score}/${GOAL}`;
  $('count').textContent=`🍽️ ${n}/${N}`;$('count').classList.toggle('hot',n>=40);hints();cashUI()}
 let game=0;
-function reset(){game++;applyMenu(menuSkin);twist=false;spd=1;belt=Array(N).fill(null);slotEls.forEach(e=>e.remove());
+function reset(){game++;clearMouse();stopPick();$('bmenu').hidden=true;applyMenu(menuSkin);twist=false;spd=1;belt=Array(N).fill(null);slotEls.forEach(e=>e.remove());
  slotEls=belt.map(()=>{const e=document.createElement('div');e.className='dish';e.hidden=true;$('dishes').appendChild(e);return e});
  lists=Array.from({length:6},()=>(()=>{const a=[];for(let k=0;k<10;k++)a.unshift(nextDish(a));return a})());
  score=offset=step=idle=money=0;shownLayers=-1;shownMoney=0;cats=[];
  cats[0]={skin:SK[0],d:rnd(D),n:6+(Math.random()*3|0),ready:true};
  cats[1]={skin:SK[1],d:rnd(D),n:6+(Math.random()*3|0),ready:true};
  drawCat(0);drawCat(1);newCat(2);newCat(3);if(menuSkin=='mys')for(let i=0;i<4;i++)newCat(i);
- for(let i=0;i<4;i++)$('c'+i).classList.remove('gone');
- lists.forEach((_,i)=>renderList(i));hud()}
+ for(let i=0;i<4;i++)$('c'+i).classList.remove('gone','burnt');
+ lists.forEach((_,i)=>renderList(i));hud();giftUI()}
 function send(i,btn){if(state!='play')return;
  if(twist){const g=game;[...$('lists').children].forEach((b,k)=>setTimeout(()=>{if(g==game)sendOne(k,b)},k*70))}else sendOne(i,btn)}
 function sendOne(i,btn){if(state!='play')return;
@@ -373,13 +405,12 @@ function sendOne(i,btn){if(state!='play')return;
  const ch=$('chef');ch.classList.remove('pop');void ch.getBBox();ch.classList.add('pop');
  beep(520,.07);hud()}
 function tick(){step++;let ate=false;
+ belt.forEach((x,j)=>{if(x&&x.bomb&&--x.life<=0)belt[j]=null});
+ if(mouse&&mouse.ready){const j=((mouseSlot-step)%N+N)%N,x=belt[j];if(x&&!x.fly&&!x.bomb){belt[j]=null;ate=true;mouseNom()}}
  cats.forEach((c,i)=>{if(!c.ready||!c.n)return;const j=((catSlot[i]-step)%N+N)%N,x=belt[j];
+  if(x&&x.bomb){if(!x.fly&&x.cat===c){belt[j]=null;ate=true;boom(i)}return}
   if(x&&!x.fly&&x.e==c.d){belt[j]=null;c.n--;ate=true;money+=PRICE[c.d];gain(i,'+'+PRICE[c.d]+'¥');drawCat(i);const el=$('c'+i);el.classList.remove('yum');void el.offsetWidth;el.classList.add('yum');beep(880,.12);
-   if(!c.n){c.ready=false;score++;beep(1200,.3);const g=game;const tp=tipFor(c.t||0);if(tp){money+=tp;gain(i,'Pourboire +'+tp+'¥ 💚',1)}
-    if(score>=GOAL||(endless&&menuSkin=='mys'&&score>=100)){end(true)}else{
-     setTimeout(()=>{if(g==game)el.classList.add('gone')},900);
-     setTimeout(()=>{if(g==game){newCat(i);idle=0;hud()}},1450);
-     if(endless&&menuSkin=='mys'&&score==22&&!twist)startTwist()}}}});
+   if(!c.n)finishCat(i,true)}});
  const full=belt.filter(Boolean).length>=N;
  if(!full||ate||cats.some(c=>!c.ready))idle=0;else if(++idle>N+2)end(false);
  hud()}
@@ -398,14 +429,79 @@ function menu(){state='menu';reset();
  <button class="mode shop" id="m3"><b>Boutique 🛍️</b><span>Tenues, décors et menus · 💴 ${wallet}¥</span></button>`;
  $('ov').hidden=false;$('m3').onclick=()=>shop();$('m1').onclick=()=>{endless=false;GOAL=8;$('ov').hidden=true;start()};$('m2').onclick=()=>{endless=true;GOAL=Infinity;$('ov').hidden=true;start()}}
 let shopTab='skin';
-function shop(note){state='menu';
+let mouse=null,pick=false,mouseSlot=0,mousePos=[0,0];
+const BONUS=[{id:'mouse',name:'Souris voleuse',price:1000,desc:'Mange les 10 premiers plats qui passent derrière Mi-Mi, puis disparaît.'},{id:'bomb',name:'Bombe',price:1000,desc:'Fait exploser le chat de ton choix : il est aussitôt remplacé.'}];
+function mouseSVG(){return `<svg viewBox="0 0 60 52" aria-label="Souris voleuse"><g stroke="${K}" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round">
+<path d="M43 46c9 0 14-5 12-11-1-4-5-5-6-2" fill="none"/>
+<ellipse cx="30" cy="42" rx="13" ry="8" fill="#b9b3bd"/><ellipse cx="30" cy="44" rx="7" ry="5" fill="#f4eef2" stroke="none"/>
+<ellipse cx="20" cy="49" rx="4.5" ry="2.6" fill="#f6b8c6"/><ellipse cx="40" cy="49" rx="4.5" ry="2.6" fill="#f6b8c6"/>
+<circle cx="14" cy="13" r="9" fill="#b9b3bd"/><circle cx="14" cy="13" r="5" fill="#f6b8c6" stroke="none"/>
+<circle cx="46" cy="13" r="9" fill="#b9b3bd"/><circle cx="46" cy="13" r="5" fill="#f6b8c6" stroke="none"/>
+<circle cx="30" cy="27" r="17" fill="#cfc9d3"/>
+<path d="M12 21c6-4 30-4 36 0l1 11c-7 3-31 3-38 0z" fill="#241a20"/>
+<path d="M48 25l8-4-2 9z M12 25l-8-4 2 9z" fill="#241a20"/>
+<ellipse cx="22.5" cy="26.5" rx="4.4" ry="4" fill="#fff" stroke="none"/><ellipse cx="37.5" cy="26.5" rx="4.4" ry="4" fill="#fff" stroke="none"/>
+<circle cx="23.3" cy="27" r="2.1" fill="${K}" stroke="none"/><circle cx="36.7" cy="27" r="2.1" fill="${K}" stroke="none"/>
+<ellipse cx="30" cy="37" rx="2.6" ry="2" fill="#f08aa4"/>
+<path d="M27 40q3 2.4 6 0" fill="none" stroke-width="1.8"/>
+<path d="M20 37l-9-2M20 39l-9 2M40 37l9-2M40 39l9 2" fill="none" stroke-width="1.4"/></g></svg>`}
+function boomSVG(){let p=[];for(let k=0;k<20;k++){const a=k/20*Math.PI*2,r=k%2?30:60;p.push((65+r*Math.cos(a)).toFixed(1)+','+(65+r*Math.sin(a)).toFixed(1))}
+ return `<svg viewBox="0 0 130 130"><polygon points="${p.join(' ')}" fill="#ffd34d" stroke="${K}" stroke-width="4" stroke-linejoin="round"/><circle cx="65" cy="65" r="30" fill="#ff8a3d"/><text x="65" y="71" text-anchor="middle" style="font:400 19px var(--display)" fill="#fff" stroke="${K}" stroke-width="4" paint-order="stroke">BOUM!</text></svg>`}
+function giftUI(){const n=(bonus.mouse?1:0)+(bonus.bomb?1:0),g=$('gift'),m=$('bmenu');
+ g.hidden=!n;g.querySelector('i').textContent=n;
+ if(!n||state!='play'&&state!='pause'){m.hidden=true}
+ m.innerHTML=(bonus.mouse?`<button data-b="mouse"${mouse?' disabled':''}><span>🐭</span>Souris voleuse</button>`:'')+(bonus.bomb?`<button data-b="bomb"><span>💣</span>Bombe</button>`:'');
+ m.querySelectorAll('button').forEach(b=>b.onclick=()=>useBonus(b.dataset.b))}
+function stopPick(){pick=false;document.querySelectorAll('.cat').forEach(e=>e.classList.remove('pick'));$('gift').classList.remove('on')}
+function useBonus(id){if(state!='play')return;$('bmenu').hidden=true;
+ if(id=='mouse'&&bonus.mouse&&!mouse){bonus.mouse=false;saveW();spawnMouse();giftUI()}
+ else if(id=='bomb'&&bonus.bomb){pick=true;$('gift').classList.add('on');
+  cats.forEach((c,i)=>{if(c&&c.ready&&c.n)$('c'+i).classList.add('pick')});toast('Touche le chat à faire exploser ! 💣')}}
+function spawnMouse(){const el=document.createElement('div');el.id='mouse';el.innerHTML=mouseSVG()+'<i>10</i>';
+ el.style.left=mousePos[0]+'px';el.style.top=mousePos[1]+'px';$('belt').insertBefore(el,$('dishes'));
+ mouse={n:10,el,ready:false};const m=mouse,g=game;setTimeout(()=>{if(g==game)m.ready=true},500);beep(700,.12);setTimeout(()=>beep(900,.1),120)}
+function mouseNom(){const m=mouse;m.n--;m.el.querySelector('i').textContent=m.n;m.el.classList.remove('nom');void m.el.offsetWidth;m.el.classList.add('nom');beep(1000,.06);
+ if(m.n<=0){mouse=null;m.ready=false;m.el.classList.add('out');setTimeout(()=>m.el.remove(),650);giftUI()}}
+function clearMouse(){if(mouse){mouse.el.remove();mouse=null}document.querySelectorAll('#mouse').forEach(e=>e.remove())}
+function bombAt(i){if(!pick||state!='play')return;const c=cats[i];if(!c||!c.ready||!c.n)return;
+ bonus.bomb=false;saveW();stopPick();giftUI();
+ let s=-1;const base=catSlot[i]-4;
+ for(let k=0;k<N&&s<0;k++){const j=((base-k-step)%N+N)%N;if(!belt[j])s=j}
+ if(s<0)s=((base-step)%N+N)%N;
+ belt[s]={e:'💣',bomb:true,cat:c,life:N+10};beep(400,.15);hud()}
+function boom(i){const el=$('c'+i),st=$('stage').getBoundingClientRect(),r=el.getBoundingClientRect(),c=cats[i];
+ const b=document.createElement('div');b.className='boom';b.style.left=(r.left-st.left+r.width/2)+'px';b.style.top=(r.top-st.top+r.height/2)+'px';
+ b.innerHTML=boomSVG();$('stage').appendChild(b);setTimeout(()=>b.remove(),900);
+ beep(110,.45);setTimeout(()=>beep(70,.4),90);
+ c.n=0;drawCat(i);el.classList.add('burnt');finishCat(i,false)}
+function finishCat(i,tip){const c=cats[i],el=$('c'+i),g=game;c.ready=false;score++;beep(1200,.3);
+ if(tip){const tp=tipFor(c.t||0);if(tp){money+=tp;gain(i,'Pourboire +'+tp+'¥ 💚',1)}}
+ if(score>=GOAL||(endless&&menuSkin=='mys'&&score>=100)){end(true)}else{
+  setTimeout(()=>{if(g==game)el.classList.add('gone')},900);
+  setTimeout(()=>{if(g==game){newCat(i);idle=0;hud()}},1450);
+  if(endless&&menuSkin=='mys'&&score==22&&!twist)startTwist()}}
+function shopBonus(note){
+ const tiles=BONUS.map(b=>{const has=bonus[b.id];
+  const btn=has?'<button class="buy on" disabled>En réserve ✓</button>':`<button class="buy" data-id="${b.id}" ${wallet<b.price?'disabled':''}>${b.price}¥</button>`;
+  return `<div class="tile${has?' sel':''}"><div class="bp">${b.id=='mouse'?mouseSVG():'💣'}</div><b>${b.name}</b><small>${b.desc}</small>${btn}</div>`}).join('');
+ const tab=(k,l)=>`<button class="tab${shopTab==k?' on':''}" data-t="${k}">${l}</button>`;
+ $('card').innerHTML=`<h2>Boutique de Mi-Mi</h2><p class="wallet">💴 <b>${wallet}¥</b></p><div class="tabs">${tab('skin','👘 Tenues')}${tab('floor','🏮 Décors')}${tab('menu','🍽️ Menus')}${tab('bonus','🎁 Bonus')}</div><div class="shop">${tiles}</div><p>Un seul exemplaire à la fois : rachetable une fois utilisé.</p>${note?`<p>${note}</p>`:''}<button class="go alt" id="back">Retour</button>`;
+ $('ov').hidden=false;
+ $('card').querySelectorAll('.tab').forEach(b=>b.onclick=()=>{shopTab=b.dataset.t;shop()});
+ $('card').querySelectorAll('.buy[data-id]').forEach(b=>b.onclick=()=>{const x=BONUS.find(y=>y.id==b.dataset.id);
+  if(bonus[x.id]||wallet<x.price)return;wallet-=x.price;bonus[x.id]=true;saveW();beep(1200,.25);shopBonus(`${x.name} est dans ton paquet cadeau !! 🎁`)});
+ $('back').onclick=menu}
+$('gift').onclick=()=>{if(state!='play')return;if(pick){stopPick();return}const m=$('bmenu');giftUI();m.hidden=!m.hidden};
+for(let i=0;i<4;i++)$('c'+i).addEventListener('click',()=>bombAt(i));
+
+function shop(note){state='menu';if(shopTab=='bonus')return shopBonus(note);
  const T={skin:[SKINS,owned,chefSkin,s=>mkChef(s.id,false),setSkin],floor:[FLOORS,ownedF,floorSkin,s=>floorPrev(s.id),setFloor],menu:[MENULIST,ownedM,menuSkin,s=>menuPrev(s.id),setMenu]}[shopTab];
  const [L,own,cur,prev,apply]=T;
  const tiles=L.map(s=>{const has=own.includes(s.id),on=cur==s.id;
   const btn=on?'<button class="buy on" disabled>Équipé ✓</button>':has?`<button class="buy" data-a="eq" data-id="${s.id}">Équiper</button>`:`<button class="buy" data-a="buy" data-id="${s.id}" ${wallet<s.price?'disabled':''}>${s.price}¥</button>`;
   return `<div class="tile${on?' sel':''}">${prev(s)}<b>${s.name}</b>${btn}</div>`}).join('');
  const tab=(k,l)=>`<button class="tab${shopTab==k?' on':''}" data-t="${k}">${l}</button>`;
- $('card').innerHTML=`<h2>Boutique de Mi-Mi</h2><p class="wallet">💴 <b>${wallet}¥</b></p><div class="tabs">${tab('skin','👘 Tenues')}${tab('floor','🏮 Décors')}${tab('menu','🍽️ Menus')}</div><div class="shop">${tiles}</div>${note?`<p>${note}</p>`:''}<button class="go alt" id="back">Retour</button>`;
+ $('card').innerHTML=`<h2>Boutique de Mi-Mi</h2><p class="wallet">💴 <b>${wallet}¥</b></p><div class="tabs">${tab('skin','👘 Tenues')}${tab('floor','🏮 Décors')}${tab('menu','🍽️ Menus')}${tab('bonus','🎁 Bonus')}</div><div class="shop">${tiles}</div>${note?`<p>${note}</p>`:''}<button class="go alt" id="back">Retour</button>`;
  $('ov').hidden=false;
  $('card').querySelectorAll('.tab').forEach(b=>b.onclick=()=>{shopTab=b.dataset.t;shop()});
  $('card').querySelectorAll('.buy[data-a]').forEach(b=>b.onclick=()=>{const s=L.find(x=>x.id==b.dataset.id),buy=b.dataset.a=='buy';
